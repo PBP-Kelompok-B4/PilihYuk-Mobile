@@ -31,6 +31,7 @@ class _ShelfCandidatesPageState extends State<ShelfCandidatesPage> {
     try {
       final r = await sendJson(context.read<CookieRequest>(), 'POST',
           '$baseUrl/api/v1/shelves/${widget.shelfId}/products/', {'product': product.id});
+      if (!mounted) return;
       if (r.status == 201) {
         messenger.showSnackBar(SnackBar(content: Text('${product.name} ditambahkan ke shelf.')));
         setState(() => _products = _fetch());
@@ -67,7 +68,7 @@ class _ShelfCandidatesPageState extends State<ShelfCandidatesPage> {
             child: FutureBuilder<List<ShelfProduct>>(
               future: _products,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
+                if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snapshot.hasError) return const Center(child: Text('Gagal memuat produk.'));

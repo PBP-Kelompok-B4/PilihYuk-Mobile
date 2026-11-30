@@ -28,23 +28,24 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
     final query = _chosen.map((id) => 'compare=$id').join('&');
     final data = await context.read<CookieRequest>().get('$_url?$query');
     if (data['id'] == null) throw Exception(apiError(data));
-    final detail = ShelfDetail.fromJson(data);
-    _chosen = detail.compared;
-    return detail;
+    return ShelfDetail.fromJson(data);
   }
 
+  // Errors already show in the FutureBuilder, so pull to refresh must not rethrow them.
   Future<void> _reload() {
+    if (!mounted) return Future.value();
     setState(() => _detail = _fetch());
-    return _detail;
+    return _detail.then((_) {}, onError: (_) {});
   }
 
-  void _toggleCompare(int id) {
-    final next = [..._chosen];
+  // Builds on what is on screen, so a slow older reply cannot bring back an old selection.
+  void _toggleCompare(ShelfDetail detail, int id) {
+    final next = [...detail.compared];
     if (!next.remove(id)) {
       if (next.length >= maxCompared) return _snack('Maksimal $maxCompared produk dibandingkan.');
       next.add(id);
     }
-    if (next.isEmpty) return;
+    if (next.isEmpty) return _snack('Pilih minimal 1 produk untuk dibandingkan.');
     _chosen = next;
     _reload();
   }
@@ -175,7 +176,7 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: detail.compared.contains(p.id),
-            onChanged: (_) => _toggleCompare(p.id),
+            onChanged: (_) => _toggleCompare(detail, p.id),
             title: Text(p.name),
             subtitle: Text([p.brand, p.quantity].where((s) => s.isNotEmpty).join(' · ')),
             secondary: detail.isOwner
@@ -218,7 +219,8 @@ class ComparisonTable extends StatelessWidget {
         rows: [
           for (final row in detail.rows)
             DataRow(cells: [
-              DataCell(Text(row.preferred ? '${row.label} ★' : row.label)),
+              DataCell(Text(row.preferred ? '${row.label} ★' : row.label,
+                  semanticsLabel: row.preferred ? '${row.label}, sesuai preferensimu' : null)),
               for (final cell in row.cells)
                 DataCell(Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

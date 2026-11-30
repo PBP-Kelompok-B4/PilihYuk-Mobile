@@ -21,7 +21,7 @@ Future<({int status, dynamic data})> sendJson(
   final send = http.Request(method, Uri.parse(url))
     ..headers.addAll(writeHeaders(request))
     ..body = body == null ? '' : jsonEncode(body);
-  final response = await http.Response.fromStream(await send.send());
+  final response = await send.send().then(http.Response.fromStream).timeout(const Duration(seconds: 20));
   return (
     status: response.statusCode,
     data: response.body.isEmpty ? null : jsonDecode(response.body),

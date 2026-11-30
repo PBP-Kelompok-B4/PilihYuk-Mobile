@@ -1,7 +1,7 @@
 /// Turns a DRF error body ({"errors": {field: [..]}} or {"detail": ".."}) into one line.
 String apiError(dynamic data) {
   if (data is Map && data['errors'] is Map) {
-    return [for (final list in (data['errors'] as Map).values) ...list].join(' ');
+    return [for (final v in (data['errors'] as Map).values) ...(v is List ? v : [v])].join(' ');
   }
   if (data is Map && data['detail'] != null) return data['detail'].toString();
   return 'Terjadi kesalahan. Coba lagi.';

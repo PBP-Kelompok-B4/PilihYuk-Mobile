@@ -5,7 +5,7 @@ import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
 
-/// Creates a shelf, or edits [shelf] when given. Pops with the saved shelf id.
+/// Creates a shelf, or edits [shelf] when given. Pops with true once saved.
 class ShelfFormPage extends StatefulWidget {
   const ShelfFormPage({super.key, this.shelf});
 
@@ -50,7 +50,7 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
       if (r.status == 200 || r.status == 201) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(shelf == null ? 'Shelf dibuat.' : 'Perubahan shelf disimpan.')));
-        Navigator.pop(context, r.data['id'] as int);
+        Navigator.pop(context, true);
       } else {
         _showError(apiError(r.data));
       }

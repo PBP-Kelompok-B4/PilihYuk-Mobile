@@ -57,8 +57,9 @@ class _PublicShelvesState extends State<_PublicShelves> {
   }
 
   Future<void> _reload() {
+    if (!mounted) return Future.value();
     setState(() => _shelves = _fetch());
-    return _shelves;
+    return _shelves.then((_) {}, onError: (_) {});
   }
 
   @override
@@ -127,8 +128,9 @@ class _MyShelvesState extends State<_MyShelves> {
   }
 
   Future<void> _reload() {
+    if (!mounted) return Future.value();
     setState(() => _shelves = _fetch());
-    return _shelves;
+    return _shelves.then((_) {}, onError: (_) {});
   }
 
   @override

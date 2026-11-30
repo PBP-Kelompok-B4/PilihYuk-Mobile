@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
+import 'package:pilihyuk_mobile/api.dart';
+import 'package:pilihyuk_mobile/config.dart';
+import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/shelves/shelf_candidates_page.dart';
+import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
+
+const maxCompared = 4;
+
+class ShelfDetailPage extends StatefulWidget {
+  const ShelfDetailPage({super.key, required this.shelfId});
+
+  final int shelfId;
+
+  @override
+  State<ShelfDetailPage> createState() => _ShelfDetailPageState();
+}
+
+class _ShelfDetailPageState extends State<ShelfDetailPage> {
+  List<int> _chosen = [];
+  late Future<ShelfDetail> _detail = _fetch();
+
+  String get _url => '$baseUrl/api/v1/shelves/${widget.shelfId}/';
+
+  Future<ShelfDetail> _fetch() async {
+    final query = _chosen.map((id) => 'compare=$id').join('&');
+    final data = await context.read<CookieRequest>().get('$_url?$query');
+    if (data['id'] == null) throw Exception(apiError(data));
+    final detail = ShelfDetail.fromJson(data);
+    _chosen = detail.compared;
+    return detail;
+  }
+
+  Future<void> _reload() {
+    setState(() => _detail = _fetch());
+    return _detail;
+  }
+
+  void _toggleCompare(int id) {
+    final next = [..._chosen];
+    if (!next.remove(id)) {
+      if (next.length >= maxCompared) return _snack('Maksimal $maxCompared produk dibandingkan.');
+      next.add(id);
+    }
+    if (next.isEmpty) return;
+    _chosen = next;
+    _reload();
+  }
+
+  void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _write(String method, String url, String done) async {
+    try {
+      final r = await sendJson(context.read<CookieRequest>(), method, url);
+      if (!mounted) return;
+      if (r.status >= 300) return _snack(apiError(r.data));
+      _snack(done);
+      _reload();
+    } on Exception {
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+    }
+  }
+
+  Future<void> _delete(Shelf shelf) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus shelf?'),
+        content: Text('Shelf "${shelf.name}" dan daftar produknya akan dihapus.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      final r = await sendJson(context.read<CookieRequest>(), 'DELETE', _url);
+      if (!mounted) return;
+      if (r.status != 204) return _snack(apiError(r.data));
+      _snack('Shelf "${shelf.name}" dihapus.');
+      Navigator.pop(context, true);
+    } on Exception {
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+    }
+  }
+
+  Future<void> _open(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (mounted) _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loggedIn = context.watch<CookieRequest>().loggedIn;
+    return FutureBuilder<ShelfDetail>(
+      future: _detail,
+      builder: (context, snapshot) {
+        final detail = snapshot.data;
+        final isOwner = detail?.isOwner ?? false;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(detail?.shelf.name ?? 'Shelf'),
+            actions: [
+              if (isOwner) ...[
+                IconButton(
+                  tooltip: 'Edit shelf',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _open(ShelfFormPage(shelf: detail!.shelf)),
+                ),
+                IconButton(
+                  tooltip: 'Hapus shelf',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _delete(detail!.shelf),
+                ),
+              ],
+            ],
+          ),
+          floatingActionButton: isOwner
+              ? FloatingActionButton.extended(
+                  onPressed: () => _open(ShelfCandidatesPage(shelfId: widget.shelfId)),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Tambah produk'),
+                )
+              : null,
+          body: RefreshIndicator(
+            onRefresh: _reload,
+            child: snapshot.hasError
+                ? ListView(children: const [
+                    Padding(padding: EdgeInsets.all(32), child: Text('Shelf tidak ditemukan atau gagal dimuat.')),
+                  ])
+                : detail == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : _body(detail, loggedIn),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _body(ShelfDetail detail, bool loggedIn) {
+    final shelf = detail.shelf;
+    final textTheme = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      children: [
+        if (shelf.storeContext.isNotEmpty) Text(shelf.storeContext, style: textTheme.bodySmall),
+        if (shelf.description.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(shelf.description)),
+        if (shelf.notes.isNotEmpty) Text('Catatan: ${shelf.notes}', style: textTheme.bodySmall),
+        const SizedBox(height: 8),
+        Text(
+          '${shelf.itemCount} produk · ${shelf.saveCount} disimpan · oleh ${shelf.owner}'
+          '${shelf.isPrivate ? ' · Privat' : ''}',
+          style: textTheme.bodySmall,
+        ),
+        if (loggedIn && !detail.isOwner)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: Icon(detail.saved ? Icons.bookmark : Icons.bookmark_border),
+              label: Text(detail.saved ? 'Tersimpan di Shelf Saya' : 'Simpan ke Shelf Saya'),
+              onPressed: () => _write(detail.saved ? 'DELETE' : 'PUT', '${_url}save/',
+                  detail.saved ? 'Shelf dihapus dari Shelf Saya.' : 'Shelf disimpan ke Shelf Saya.'),
+            ),
+          ),
+        const SizedBox(height: 16),
+        Text('Produk', style: textTheme.titleMedium),
+        if (detail.products.isEmpty)
+          const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Text('Shelf ini belum berisi produk.')),
+        for (final p in detail.products)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: detail.compared.contains(p.id),
+            onChanged: (_) => _toggleCompare(p.id),
+            title: Text(p.name),
+            subtitle: Text([p.brand, p.quantity].where((s) => s.isNotEmpty).join(' · ')),
+            secondary: detail.isOwner
+                ? IconButton(
+                    tooltip: 'Keluarkan ${p.name}',
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: () => _write('DELETE', '${_url}products/${p.id}/', 'Produk dikeluarkan dari shelf.'),
+                  )
+                : null,
+          ),
+        if (detail.compared.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Perbandingan', style: textTheme.titleMedium),
+          Text('Centang hingga $maxCompared produk. Nilai terbaik ditandai hijau.', style: textTheme.bodySmall),
+          const SizedBox(height: 8),
+          ComparisonTable(detail: detail),
+        ],
+      ],
+    );
+  }
+}
+
+class ComparisonTable extends StatelessWidget {
+  const ComparisonTable({super.key, required this.detail});
+
+  final ShelfDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        columnSpacing: 16,
+        columns: [
+          const DataColumn(label: Text('Kriteria')),
+          for (final p in detail.comparedProducts)
+            DataColumn(label: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 120), child: Text(p.name))),
+        ],
+        rows: [
+          for (final row in detail.rows)
+            DataRow(cells: [
+              DataCell(Text(row.preferred ? '${row.label} ★' : row.label)),
+              for (final cell in row.cells)
+                DataCell(Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: cell.best
+                      ? BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(4))
+                      : null,
+                  child: Text(
+                    row.display(cell),
+                    style: TextStyle(fontWeight: cell.best ? FontWeight.bold : null),
+                    semanticsLabel: cell.best ? '${row.display(cell)}, terbaik' : null,
+                  ),
+                )),
+            ]),
+        ],
+      ),
+    );
+  }
+}

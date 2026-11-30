@@ -1,8 +1,19 @@
+/// Turns a DRF error body ({"errors": {field: [..]}} or {"detail": ".."}) into one line.
+String apiError(dynamic data) {
+  if (data is Map && data['errors'] is Map) {
+    return [for (final list in (data['errors'] as Map).values) ...list].join(' ');
+  }
+  if (data is Map && data['detail'] != null) return data['detail'].toString();
+  return 'Terjadi kesalahan. Coba lagi.';
+}
+
 class Shelf {
   final int id;
   final String name;
   final String storeContext;
   final String description;
+  final String notes;
+  final bool isPrivate;
   final String owner;
   final int itemCount;
   final int saveCount;
@@ -12,7 +23,75 @@ class Shelf {
         name = json['name'],
         storeContext = json['store_context'],
         description = json['description'],
+        notes = json['notes'] ?? '',
+        isPrivate = json['is_private'] ?? false,
         owner = json['owner'],
         itemCount = json['item_count'],
         saveCount = json['save_count'];
+}
+
+class ShelfProduct {
+  final int id;
+  final String name;
+  final String brand;
+  final String quantity;
+  final bool inShelf;
+
+  ShelfProduct.fromJson(Map<String, dynamic> json)
+      : id = json['id'],
+        name = json['name'],
+        brand = json['brand'] ?? '',
+        quantity = json['quantity'] ?? '',
+        inShelf = json['in_shelf'] ?? false;
+}
+
+class ComparisonCell {
+  final dynamic value;
+  final bool best;
+
+  ComparisonCell.fromJson(Map<String, dynamic> json)
+      : value = json['value'],
+        best = json['best'] ?? false;
+}
+
+class ComparisonRow {
+  final String label;
+  final String kind;
+  final String unit;
+  final bool preferred;
+  final List<ComparisonCell> cells;
+
+  ComparisonRow.fromJson(Map<String, dynamic> json)
+      : label = json['label'],
+        kind = json['kind'],
+        unit = json['unit'] ?? '',
+        preferred = json['preferred'] ?? false,
+        cells = [for (final c in json['cells']) ComparisonCell.fromJson(c)];
+
+  String display(ComparisonCell cell) {
+    final value = cell.value;
+    if (value == null || value == '') return 'Tidak diketahui';
+    if (kind == 'nutri' || kind == 'green') return value.toString().toUpperCase();
+    if (value is num && unit.isNotEmpty) return '$value $unit';
+    return value.toString();
+  }
+}
+
+class ShelfDetail {
+  final Shelf shelf;
+  final List<ShelfProduct> products;
+  final List<int> compared;
+  final List<ComparisonRow> rows;
+  final bool saved;
+  final bool isOwner;
+
+  ShelfDetail.fromJson(Map<String, dynamic> json)
+      : shelf = Shelf.fromJson(json),
+        products = [for (final p in json['products']) ShelfProduct.fromJson(p)],
+        compared = List<int>.from(json['compared']),
+        rows = [for (final r in json['rows']) ComparisonRow.fromJson(r)],
+        saved = json['saved'] ?? false,
+        isOwner = json['is_owner'] ?? false;
+
+  List<ShelfProduct> get comparedProducts => [for (final id in compared) products.firstWhere((p) => p.id == id)];
 }

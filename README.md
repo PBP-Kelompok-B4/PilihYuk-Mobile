@@ -7,7 +7,7 @@ Proyek Akhir Semester, Pemrograman Berbasis Platform (CSGE602022), Fakultas Ilmu
 - Situs web (PWS): https://ahmad-rizki53-pilihyuk.pws.cs.ui.ac.id/
 - Repositori situs web: https://github.com/PBP-Kelompok-B4/PilihYuk
 - Desain Figma: https://www.figma.com/design/6CwhelVNc1lJ9XWB4OnYlc/Wireframe?m=auto&t=CVl65mv1cAQ71x4E-6
-- APK: menyusul
+- APK: https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/latest
 
 ## Anggota Kelompok
 
@@ -68,6 +68,14 @@ Secara bawaan aplikasi memanggil situs web di PWS. Untuk server Django lokal dar
 ```bash
 flutter run --dart-define=BASE_URL=http://10.0.2.2:8000
 ```
+
+## Membuat APK
+
+```bash
+flutter build apk --release
+```
+
+Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk` dan diunggah sebagai GitHub Release. Bitrise menjalankan langkah yang sama dari `bitrise.yml` setiap ada push ke `main`.
 
 ## Alur Kerja Git
 

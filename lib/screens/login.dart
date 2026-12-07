@@ -62,11 +62,14 @@ class _LoginPageState extends State<LoginPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Text('Masuk', style: Theme.of(context).textTheme.headlineMedium),
+            const Text('Masuk untuk membuat shelf, memberi suara, dan mencatat keputusanmu.'),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _username,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'Email atau username'),
+              decoration: const InputDecoration(labelText: 'Email atau username', prefixIcon: Icon(Icons.person_outline)),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi.' : null,
             ),
             const SizedBox(height: 12),
@@ -74,7 +77,7 @@ class _LoginPageState extends State<LoginPage> {
               controller: _password,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
-              decoration: const InputDecoration(labelText: 'Password'),
+              decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
               validator: (v) => (v == null || v.isEmpty) ? 'Wajib diisi.' : null,
             ),
             const SizedBox(height: 24),
@@ -85,7 +88,7 @@ class _LoginPageState extends State<LoginPage> {
             TextButton(
               onPressed: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const RegisterPage())),
-              child: const Text('Belum punya akun? Daftar'),
+              child: const Text('Belum punya akun? Daftar sekarang'),
             ),
           ],
         ),

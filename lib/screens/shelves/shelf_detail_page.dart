@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/data_correction_page.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/module_navigation.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_candidates_page.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
@@ -31,12 +32,13 @@ class ShelfDetailPage extends StatefulWidget {
 
 class _ShelfDetailPageState extends State<ShelfDetailPage> {
   List<int> _chosen = [];
+  bool _usePreferences = true;
   late Future<ShelfDetail> _detail = _fetch();
 
   String get _url => '$baseUrl/api/v1/shelves/${widget.shelfId}/';
 
   Future<ShelfDetail> _fetch() async {
-    final query = _chosen.map((id) => 'compare=$id').join('&');
+    final query = [for (final id in _chosen) 'compare=$id', if (!_usePreferences) 'preferensi=0'].join('&');
     final data = await context.read<CookieRequest>().get('$_url?$query');
     if (data['id'] == null) throw Exception(apiError(data));
     return ShelfDetail.fromJson(data);
@@ -145,14 +147,21 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
                 ),
               if (isOwner) ...[
                 IconButton(
+                  tooltip: detail!.shelf.isPrivate ? 'Jadikan publik' : 'Jadikan privat',
+                  icon: Icon(detail.shelf.isPrivate ? Icons.lock_open_outlined : Icons.lock_outline),
+                  onPressed: () => _write('PUT', _url,
+                      detail.shelf.isPrivate ? 'Shelf sekarang publik.' : 'Shelf sekarang privat.',
+                      {'is_private': !detail.shelf.isPrivate}),
+                ),
+                IconButton(
                   tooltip: 'Edit shelf',
                   icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _open(ShelfFormPage(shelf: detail!.shelf)),
+                  onPressed: () => _open(ShelfFormPage(shelf: detail.shelf)),
                 ),
                 IconButton(
                   tooltip: 'Hapus shelf',
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _delete(detail!.shelf),
+                  onPressed: () => _delete(detail.shelf),
                 ),
               ],
             ],
@@ -241,6 +250,18 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
           const SizedBox(height: 16),
           Text('Perbandingan', style: textTheme.titleMedium),
           Text('Centang hingga $maxCompared produk. Nilai terbaik ditandai hijau.', style: textTheme.bodySmall),
+          if (loggedIn)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Terapkan preferensi'),
+              subtitle: const Text('Baris sesuai preferensimu tampil paling atas.'),
+              value: _usePreferences,
+              onChanged: (v) {
+                _usePreferences = v;
+                _chosen = detail.compared;
+                _reload();
+              },
+            ),
           const SizedBox(height: 8),
           ComparisonTable(
             detail: detail,
@@ -249,6 +270,19 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
               if (await openCorrectionForm(context, productId: cell.productId, fields: fields)) _reload();
             },
           ),
+          if (needsData(detail.rows))
+            Card(
+              color: const Color(0xFFFDF3DC),
+              margin: const EdgeInsets.only(top: 16),
+              child: ListTile(
+                title: const Text('Sebagian produk belum punya data lengkap.'),
+                subtitle: const Text('Bantu lengkapi supaya semua produk bisa dibandingkan setara.'),
+                trailing: TextButton(
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DataCorrectionPage())),
+                  child: const Text('Buka Antrean Data'),
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           const Card(
             child: Padding(

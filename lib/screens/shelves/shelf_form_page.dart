@@ -74,6 +74,19 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.shelf case final shelf?)
+              Card(
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+                    Text('Ringkasan', style: Theme.of(context).textTheme.titleSmall),
+                    Text('Status: ${shelf.isPrivate ? 'Privat' : 'Publik'}'),
+                    Text('Dibuat: ${tanggal(shelf.createdAt)}'),
+                    Text('Terakhir diperbarui: ${tanggal(shelf.updatedAt)}'),
+                  ]),
+                ),
+              ),
             _field(_name, 'Nama shelf', 'Mie instan goreng di minimarket', max: 100,
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama shelf wajib diisi.' : null),
             _field(_context, 'Konteks', 'Alfamart, kopi pagi di kos, kantin kampus', max: 100),
@@ -91,6 +104,8 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
               onPressed: _sending ? null : _submit,
               child: Text(_sending ? 'Menyimpan...' : 'Simpan'),
             ),
+            if (widget.shelf != null)
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batalkan perubahan')),
           ],
         ),
       ),

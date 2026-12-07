@@ -18,6 +18,12 @@ class Shelf {
   final int itemCount;
   final int saveCount;
   final List<String> images;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  /// Null when the API did not say (detail pages, guests).
+  final bool? saved;
+  final bool? own;
 
   Shelf.fromJson(Map<String, dynamic> json)
       : id = json['id'],
@@ -29,8 +35,28 @@ class Shelf {
         owner = json['owner'],
         itemCount = json['item_count'],
         saveCount = json['save_count'],
-        images = List<String>.from(json['images'] ?? const []);
+        images = List<String>.from(json['images'] ?? const []),
+        createdAt = DateTime.tryParse(json['created_at'] ?? '')?.toLocal(),
+        updatedAt = DateTime.tryParse(json['updated_at'] ?? '')?.toLocal(),
+        saved = json['saved'],
+        own = json['own'],
+        _json = json;
+
+  final Map<String, dynamic> _json;
+
+  /// A copy that says whether the viewer saved it (Shelf Saya lists only saved shelves there).
+  Shelf withSaved(bool value) => Shelf.fromJson({..._json, 'saved': value});
 }
+
+const _months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September',
+  'Oktober', 'November', 'Desember'];
+
+/// "8 Desember 2026", or "-" when the date is missing.
+String tanggal(DateTime? d) => d == null ? '-' : '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+/// True when some compared product misses data that the correction queue can fill.
+bool needsData(List<ComparisonRow> rows) =>
+    rows.any((r) => r.cells.any((c) => c.isEmpty || c.value == 'unknown'));
 
 class ShelfProduct {
   final int id;

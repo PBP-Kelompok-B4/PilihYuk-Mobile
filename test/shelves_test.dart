@@ -115,6 +115,17 @@ void main() {
     expect(detail.toCsv(), '"Kriteria","Mi ""Pedas""","B"\n"Natrium","900 mg","Tidak diketahui"');
   });
 
+  test('tanggal, needsData and withSaved', () {
+    expect(tanggal(DateTime(2026, 12, 8)), '8 Desember 2026');
+    expect(tanggal(null), '-');
+    ComparisonRow row(Object? value) =>
+        ComparisonRow.fromJson({'label': 'x', 'kind': 'number', 'cells': [{'value': value, 'product_id': 1}]});
+    expect([needsData([row(3)]), needsData([row(null)]), needsData([row('unknown')])], [false, true, true]);
+    final shelf = Shelf.fromJson({'id': 1, 'name': 'A', 'store_context': '', 'description': '', 'owner': 'R',
+      'item_count': 0, 'save_count': 0, 'created_at': '2026-12-01T03:00:00Z', 'saved': null});
+    expect([shelf.saved, shelf.withSaved(true).saved, shelf.createdAt?.year], [null, true, 2026]);
+  });
+
   test('apiError reads flat DRF validation errors', () {
     expect(apiError({'product_id': ['Produk tidak ada di shelf ini.']}), 'Produk tidak ada di shelf ini.');
   });

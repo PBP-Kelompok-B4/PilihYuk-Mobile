@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_detail_page.dart';
@@ -34,6 +35,21 @@ class ShelvesPage extends StatelessWidget {
   }
 }
 
+/// Saves or unsaves [shelf] in Shelf Saya, then calls [done] so the list reloads.
+Future<void> _toggleSave(BuildContext context, Shelf shelf, VoidCallback done) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final r = await sendJson(context.read<CookieRequest>(), shelf.saved == true ? 'DELETE' : 'PUT',
+        '$baseUrl/api/v1/shelves/${shelf.id}/save/');
+    messenger.showSnackBar(SnackBar(content: Text(r.status >= 300
+        ? apiError(r.data)
+        : shelf.saved == true ? 'Shelf dihapus dari Shelf Saya.' : 'Shelf disimpan ke Shelf Saya.')));
+    done();
+  } on Exception {
+    messenger.showSnackBar(const SnackBar(content: Text('Gagal menghubungi server. Coba lagi.')));
+  }
+}
+
 /// Opens [page] and returns once it is closed, so the caller can reload.
 Future<void> _open(BuildContext context, Widget page) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
@@ -50,6 +66,7 @@ class _PublicShelves extends StatefulWidget {
 
 class _PublicShelvesState extends State<_PublicShelves> {
   String _query = '';
+  final _search = TextEditingController();
   String _sort = shelfSorts.keys.first;
   String? _context;
   Shelf? _featured;
@@ -103,6 +120,19 @@ class _PublicShelvesState extends State<_PublicShelves> {
     }
   }
 
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    _query = '';
+    _context = null;
+    _reload();
+  }
+
   /// Starts again from page 1; answers of an older load are dropped.
   Future<void> _reload() {
     if (!mounted) return Future.value();
@@ -119,6 +149,7 @@ class _PublicShelvesState extends State<_PublicShelves> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: TextField(
+            controller: _search,
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
               labelText: 'Cari shelf',
@@ -161,7 +192,9 @@ class _PublicShelvesState extends State<_PublicShelves> {
             child: switch ((_shelves.isEmpty, _loading, _failed)) {
               (true, true, _) => const Center(child: CircularProgressIndicator()),
               (true, _, true) => _message('Gagal memuat shelf. Tarik ke bawah untuk mencoba lagi.'),
-              (true, _, _) => _message(_query.isEmpty ? 'Belum ada shelf publik.' : 'Shelf tidak ditemukan.'),
+              (true, _, _) => _query.isEmpty && _context == null
+                  ? _message('Belum ada shelf publik.')
+                  : _message('Shelf tidak ditemukan.', action: ('Hapus pencarian', _clearSearch)),
               _ => ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
@@ -170,7 +203,12 @@ class _PublicShelvesState extends State<_PublicShelves> {
                       _ShelfCard(shelf: top, onChanged: _reload, highlighted: true),
                       const Divider(),
                     ],
-                    for (final s in _shelves) _ShelfCard(shelf: s, onChanged: _reload),
+                    for (final s in _shelves)
+                      _ShelfCard(
+                        shelf: s,
+                        onChanged: _reload,
+                        onSaveToggle: s.saved != null && s.own != true ? () => _toggleSave(context, s, _reload) : null,
+                      ),
                     if (_failed) const Text('Gagal memuat shelf berikutnya.', textAlign: TextAlign.center),
                     if (_page < _numPages)
                       OutlinedButton(
@@ -194,12 +232,24 @@ class _MyShelves extends StatefulWidget {
   State<_MyShelves> createState() => _MyShelvesState();
 }
 
+const mineSorts = {'terbaru': 'Terakhir diperbarui', 'nama': 'Nama A–Z'};
+
 class _MyShelvesState extends State<_MyShelves> {
+  String _query = '';
+  String _sort = mineSorts.keys.first;
+  final _search = TextEditingController();
   late Future<({List<Shelf> own, List<Shelf> saved})> _shelves = _fetch();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   // shortcut: the first 12 own and 12 saved shelves only, add paging when someone has more.
   Future<({List<Shelf> own, List<Shelf> saved})> _fetch() async {
-    final data = await context.read<CookieRequest>().get('$baseUrl/api/v1/shelves/mine/');
+    final data = await context.read<CookieRequest>()
+        .get('$baseUrl/api/v1/shelves/mine/?q=${Uri.encodeQueryComponent(_query)}&urutan=$_sort');
     List<Shelf> parse(dynamic page) => [for (final item in page['results']) Shelf.fromJson(item)];
     return (own: parse(data['own']), saved: parse(data['saved']));
   }
@@ -237,6 +287,45 @@ class _MyShelvesState extends State<_MyShelves> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
+                TextField(
+                  controller: _search,
+                  textInputAction: TextInputAction.search,
+                  decoration: const InputDecoration(
+                    labelText: 'Cari di Shelf Saya',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                  ),
+                  onSubmitted: (value) {
+                    _query = value.trim();
+                    _reload();
+                  },
+                ),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, children: [
+                  for (final MapEntry(:key, :value) in mineSorts.entries)
+                    ChoiceChip(
+                      label: Text(value),
+                      selected: _sort == key,
+                      onSelected: (_) {
+                        _sort = key;
+                        _reload();
+                      },
+                    ),
+                ]),
+                if (_query.isNotEmpty && own.isEmpty && saved.isEmpty) ...[
+                  const Padding(padding: EdgeInsets.all(16), child: Text('Tidak ada shelf yang cocok.', textAlign: TextAlign.center)),
+                  Center(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        _search.clear();
+                        _query = '';
+                        _reload();
+                      },
+                      child: const Text('Hapus pencarian'),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
                 Text('Shelf buatanku', style: textTheme.titleMedium),
                 if (own.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('Kamu belum membuat shelf.')),
                 for (final s in own) _ShelfCard(shelf: s, onChanged: _reload),
@@ -244,7 +333,12 @@ class _MyShelvesState extends State<_MyShelves> {
                 Text('Shelf yang kusimpan', style: textTheme.titleMedium),
                 if (saved.isEmpty)
                   const Padding(padding: EdgeInsets.all(16), child: Text('Belum ada shelf yang disimpan.')),
-                for (final s in saved) _ShelfCard(shelf: s, onChanged: _reload),
+                for (final s in saved)
+                  _ShelfCard(
+                    shelf: s,
+                    onChanged: _reload,
+                    onSaveToggle: () => _toggleSave(context, s.withSaved(true), _reload),
+                  ),
               ],
             );
           },
@@ -255,28 +349,36 @@ class _MyShelvesState extends State<_MyShelves> {
 }
 
 // A ListView, so pull to refresh also works on an empty or failed list.
-Widget _message(String text) => ListView(
-      children: [Padding(padding: const EdgeInsets.all(32), child: Text(text, textAlign: TextAlign.center))],
+Widget _message(String text, {(String, VoidCallback)? action}) => ListView(
+      children: [
+        Padding(padding: const EdgeInsets.all(32), child: Text(text, textAlign: TextAlign.center)),
+        if (action case (final label, final onPressed)) Center(child: OutlinedButton(onPressed: onPressed, child: Text(label))),
+      ],
     );
 
 class _ShelfCard extends StatelessWidget {
-  const _ShelfCard({required this.shelf, required this.onChanged, this.highlighted = false});
+  const _ShelfCard({required this.shelf, required this.onChanged, this.highlighted = false, this.onSaveToggle});
 
   final Shelf shelf;
   final VoidCallback onChanged;
   final bool highlighted;
 
+  /// Null hides the save button (guests, own shelves).
+  final VoidCallback? onSaveToggle;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    Future<void> open() async {
+      await _open(context, ShelfDetailPage(shelfId: shelf.id));
+      onChanged();
+    }
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       color: highlighted ? Theme.of(context).colorScheme.primaryContainer : null,
       child: InkWell(
-        onTap: () async {
-          await _open(context, ShelfDetailPage(shelfId: shelf.id));
-          onChanged();
-        },
+        onTap: open,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -304,6 +406,14 @@ class _ShelfCard extends StatelessWidget {
                 '${shelf.isPrivate ? ' · Privat' : ''}',
                 style: textTheme.bodySmall,
               ),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                if (onSaveToggle != null)
+                  TextButton(
+                    onPressed: onSaveToggle,
+                    child: Text(shelf.saved == true ? 'Hapus dari Shelf Saya' : 'Simpan ke Shelf Saya'),
+                  ),
+                FilledButton.tonal(onPressed: open, child: const Text('Bandingkan')),
+              ]),
             ],
           ),
         ),

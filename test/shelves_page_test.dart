@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'data_correction_fakes.dart';
 
 Map<String, dynamic> shelf(int id) => {'id': id, 'name': 'Shelf $id', 'store_context': '', 'description': '',
-      'owner': 'Rani', 'item_count': 2, 'save_count': 0};
+      'owner': 'Rani', 'item_count': 2, 'save_count': 0, 'saved': false, 'own': id == 2};
 
 void main() {
   testWidgets('public shelves load more pages and restart on a new sort', (tester) async {
@@ -22,10 +22,13 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('Shelf 1'), findsOneWidget);
+    expect(find.text('Simpan ke Shelf Saya'), findsOneWidget);
+    expect(find.text('Bandingkan'), findsOneWidget);
 
     await tester.tap(find.text('Muat lebih banyak'));
     await tester.pumpAndSettle();
     expect([find.text('Shelf 2'), find.text('Muat lebih banyak')].map((f) => f.evaluate().length), [1, 0]);
+    expect(find.text('Simpan ke Shelf Saya'), findsOneWidget); // shelf 2 is the viewer's own
 
     await tester.tap(find.text('Populer'));
     await tester.pumpAndSettle();

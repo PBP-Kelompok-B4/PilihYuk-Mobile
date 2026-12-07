@@ -10,6 +10,15 @@ import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
 
 const maxCompared = 4;
 
+/// Official Nutri-Score colors, A to E.
+const nutriColors = {
+  'a': Color(0xFF038141),
+  'b': Color(0xFF85BB2F),
+  'c': Color(0xFFFECB02),
+  'd': Color(0xFFEE8100),
+  'e': Color(0xFFE63E11),
+};
+
 class ShelfDetailPage extends StatefulWidget {
   const ShelfDetailPage({super.key, required this.shelfId});
 
@@ -200,6 +209,17 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
               if (await openCorrectionForm(context, productId: cell.productId, fields: fields)) _reload();
             },
           ),
+          const SizedBox(height: 16),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
+                Text('Cara membaca tabel ini', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text('Sorotan hijau menandai nilai terbaik. Baris bertanda ★ mengikuti preferensimu.'),
+                Text('"Tidak diketahui" berarti data belum tersedia, bukan nilai buruk.'),
+              ]),
+            ),
+          ),
         ],
       ],
     );
@@ -238,10 +258,22 @@ class ComparisonTable extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: DataTable(
         columnSpacing: 16,
+        headingRowHeight: 120,
+        dataRowMaxHeight: 64,
         columns: [
           const DataColumn(label: Text('Kriteria')),
           for (final p in detail.comparedProducts)
-            DataColumn(label: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 120), child: Text(p.name))),
+            DataColumn(
+              label: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (p.imageUrl.isNotEmpty)
+                    Image.network(p.imageUrl, height: 56, width: 56, fit: BoxFit.contain, semanticLabel: p.name,
+                        errorBuilder: (_, _, _) => const SizedBox(height: 56)),
+                  Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                ]),
+              ),
+            ),
         ],
         rows: [
           for (final row in detail.rows)
@@ -254,13 +286,20 @@ class ComparisonTable extends StatelessWidget {
                       onPressed: () => onCorrect!(cell, fields),
                       child: Text('${row.display(cell)}\nBantu lengkapi', textAlign: TextAlign.center),
                     ),
+                  _ when row.kind == 'nutri' && nutriColors.containsKey(cell.value) => Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: nutriColors[cell.value], borderRadius: BorderRadius.circular(4)),
+                      child: Text(row.display(cell),
+                          style: TextStyle(fontWeight: FontWeight.bold, color: cell.value == 'c' ? Colors.black : Colors.white),
+                          semanticsLabel: 'Nutri-Score ${row.display(cell)}'),
+                    ),
                   _ => Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: cell.best
                           ? BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(4))
                           : null,
                       child: Text(
-                        row.display(cell),
+                        [row.display(cell), ?row.bestTag(cell)].join('\n'),
                         style: TextStyle(fontWeight: cell.best ? FontWeight.bold : null),
                         semanticsLabel: cell.best ? '${row.display(cell)}, terbaik' : null,
                       ),

@@ -35,6 +35,7 @@ class ShelfProduct {
   final String name;
   final String brand;
   final String quantity;
+  final String imageUrl;
   final bool inShelf;
 
   ShelfProduct.fromJson(Map<String, dynamic> json)
@@ -42,6 +43,7 @@ class ShelfProduct {
         name = json['name'],
         brand = json['brand'] ?? '',
         quantity = json['quantity'] ?? '',
+        imageUrl = json['image_url'] ?? '',
         inShelf = json['in_shelf'] ?? false;
 }
 
@@ -64,6 +66,7 @@ class ComparisonRow {
   final String unit;
   final bool preferred;
   final String? field;
+  final String direction;
   final List<ComparisonCell> cells;
 
   ComparisonRow.fromJson(Map<String, dynamic> json)
@@ -72,6 +75,7 @@ class ComparisonRow {
         unit = json['unit'] ?? '',
         preferred = json['preferred'] ?? false,
         field = json['field'],
+        direction = json['direction'] ?? '',
         cells = [for (final c in json['cells']) ComparisonCell.fromJson(c)];
 
   /// The correction form fields for this cell, or null when it has nothing to correct.
@@ -79,6 +83,12 @@ class ComparisonRow {
   List<String>? correctionFields(ComparisonCell cell) {
     if (cell.isEmpty) return field == null ? null : [field!];
     return cell.value == 'unknown' ? const [] : null;
+  }
+
+  /// The tag under a best number, as in the design: "Tertinggi" or "Terendah". Grades get no tag.
+  String? bestTag(ComparisonCell cell) {
+    if (!cell.best || cell.value is! num) return null;
+    return direction == 'max' ? 'Tertinggi' : 'Terendah';
   }
 
   String display(ComparisonCell cell) {

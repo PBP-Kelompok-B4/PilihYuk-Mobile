@@ -83,6 +83,14 @@ void main() {
     expect([chosen, corrected], [['B'], ['1 [sodium_100g]']]);
   });
 
+  test('bestTag names the direction of a best number only', () {
+    ComparisonRow row(String direction, Object value, {bool best = true}) => ComparisonRow.fromJson({
+          'label': 'x', 'kind': 'number', 'direction': direction,
+          'cells': [{'value': value, 'best': best, 'product_id': 1}]});
+    final up = row('max', 9.0), down = row('min', 120.0), grade = row('min', 'a'), plain = row('max', 3.0, best: false);
+    expect([up, down, grade, plain].map((r) => r.bestTag(r.cells.single)), ['Tertinggi', 'Terendah', null, null]);
+  });
+
   test('apiError reads flat DRF validation errors', () {
     expect(apiError({'product_id': ['Produk tidak ada di shelf ini.']}), 'Produk tidak ada di shelf ini.');
   });

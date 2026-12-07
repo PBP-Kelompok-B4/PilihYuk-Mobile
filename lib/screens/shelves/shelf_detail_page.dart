@@ -62,9 +62,9 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
 
   void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _write(String method, String url, String done) async {
+  Future<void> _write(String method, String url, String done, [Object? body]) async {
     try {
-      final r = await sendJson(context.read<CookieRequest>(), method, url);
+      final r = await sendJson(context.read<CookieRequest>(), method, url, body);
       if (!mounted) return;
       if (r.status >= 300) return _snack(apiError(r.data));
       _snack(done);
@@ -181,7 +181,7 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
         Text('Produk', style: textTheme.titleMedium),
         if (detail.products.isEmpty)
           const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Text('Shelf ini belum berisi produk.')),
-        for (final p in detail.products)
+        for (final (index, p) in detail.products.indexed)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
@@ -190,11 +190,23 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
             title: Text(p.name),
             subtitle: Text([p.brand, p.quantity].where((s) => s.isNotEmpty).join(' · ')),
             secondary: detail.isOwner
-                ? IconButton(
-                    tooltip: 'Keluarkan ${p.name}',
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: () => _write('DELETE', '${_url}products/${p.id}/', 'Produk dikeluarkan dari shelf.'),
-                  )
+                ? Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: 'Naikkan ${p.name}',
+                      icon: const Icon(Icons.arrow_upward),
+                      onPressed: index == 0 ? null : () => _move(detail, index, -1),
+                    ),
+                    IconButton(
+                      tooltip: 'Turunkan ${p.name}',
+                      icon: const Icon(Icons.arrow_downward),
+                      onPressed: index == detail.products.length - 1 ? null : () => _move(detail, index, 1),
+                    ),
+                    IconButton(
+                      tooltip: 'Keluarkan ${p.name}',
+                      icon: const Icon(Icons.remove_circle_outline),
+                      onPressed: () => _write('DELETE', '${_url}products/${p.id}/', 'Produk dikeluarkan dari shelf.'),
+                    ),
+                  ])
                 : null,
           ),
         if (detail.compared.isNotEmpty) ...[
@@ -223,6 +235,12 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
         ],
       ],
     );
+  }
+
+  void _move(ShelfDetail detail, int index, int step) {
+    final ids = [for (final p in detail.products) p.id];
+    ids.insert(index + step, ids.removeAt(index));
+    _write('PUT', '${_url}products/order/', 'Urutan produk disimpan.', {'products': ids});
   }
 
   Future<void> _choose(ShelfDetail detail, ShelfProduct product) async {

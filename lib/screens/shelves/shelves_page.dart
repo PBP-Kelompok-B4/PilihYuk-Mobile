@@ -38,6 +38,8 @@ class ShelvesPage extends StatelessWidget {
 Future<void> _open(BuildContext context, Widget page) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
+const shelfSorts = {'terbaru': 'Terbaru', 'populer': 'Populer', 'produk': 'Produk terbanyak'};
+
 class _PublicShelves extends StatefulWidget {
   const _PublicShelves();
 
@@ -47,19 +49,49 @@ class _PublicShelves extends StatefulWidget {
 
 class _PublicShelvesState extends State<_PublicShelves> {
   String _query = '';
-  late Future<List<Shelf>> _shelves = _fetch();
+  String _sort = shelfSorts.keys.first;
+  final List<Shelf> _shelves = [];
+  int _page = 0;
+  int _numPages = 1;
+  int _generation = 0;
+  bool _loading = false;
+  bool _failed = false;
 
-  // shortcut: only the first page (12 shelves) is loaded, add paging when there are more public shelves.
-  Future<List<Shelf>> _fetch() async {
-    final request = context.read<CookieRequest>();
-    final data = await request.get('$baseUrl/api/v1/shelves/?q=${Uri.encodeQueryComponent(_query)}');
-    return [for (final item in data['results']) Shelf.fromJson(item)];
+  @override
+  void initState() {
+    super.initState();
+    _loadMore();
   }
 
+  Future<void> _loadMore() async {
+    final generation = _generation;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final data = await context.read<CookieRequest>().get('$baseUrl/api/v1/shelves/'
+          '?q=${Uri.encodeQueryComponent(_query)}&urutan=$_sort&page=${_page + 1}');
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _shelves.addAll([for (final item in data['results']) Shelf.fromJson(item)]);
+        _page = data['page'];
+        _numPages = data['num_pages'];
+      });
+    } on Exception {
+      if (mounted && generation == _generation) setState(() => _failed = true);
+    } finally {
+      if (mounted && generation == _generation) setState(() => _loading = false);
+    }
+  }
+
+  /// Starts again from page 1; answers of an older load are dropped.
   Future<void> _reload() {
     if (!mounted) return Future.value();
-    setState(() => _shelves = _fetch());
-    return _shelves.then((_) {}, onError: (_) {});
+    _generation++;
+    _shelves.clear();
+    _page = 0;
+    return _loadMore();
   }
 
   @override
@@ -67,7 +99,7 @@ class _PublicShelvesState extends State<_PublicShelves> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: TextField(
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
@@ -81,28 +113,41 @@ class _PublicShelvesState extends State<_PublicShelves> {
             },
           ),
         ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(spacing: 8, children: [
+            for (final MapEntry(:key, :value) in shelfSorts.entries)
+              ChoiceChip(
+                label: Text(value),
+                selected: _sort == key,
+                onSelected: (_) {
+                  _sort = key;
+                  _reload();
+                },
+              ),
+          ]),
+        ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: _reload,
-            child: FutureBuilder<List<Shelf>>(
-              future: _shelves,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return _message('Gagal memuat shelf. Tarik ke bawah untuk mencoba lagi.');
-                }
-                final shelves = snapshot.data!;
-                if (shelves.isEmpty) {
-                  return _message(_query.isEmpty ? 'Belum ada shelf publik.' : 'Shelf tidak ditemukan.');
-                }
-                return ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: [for (final s in shelves) _ShelfCard(shelf: s, onChanged: _reload)],
-                );
-              },
-            ),
+            child: switch ((_shelves.isEmpty, _loading, _failed)) {
+              (true, true, _) => const Center(child: CircularProgressIndicator()),
+              (true, _, true) => _message('Gagal memuat shelf. Tarik ke bawah untuk mencoba lagi.'),
+              (true, _, _) => _message(_query.isEmpty ? 'Belum ada shelf publik.' : 'Shelf tidak ditemukan.'),
+              _ => ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    for (final s in _shelves) _ShelfCard(shelf: s, onChanged: _reload),
+                    if (_failed) const Text('Gagal memuat shelf berikutnya.', textAlign: TextAlign.center),
+                    if (_page < _numPages)
+                      OutlinedButton(
+                        onPressed: _loading ? null : _loadMore,
+                        child: Text(_loading ? 'Memuat...' : 'Muat lebih banyak'),
+                      ),
+                  ],
+                ),
+            },
           ),
         ),
       ],

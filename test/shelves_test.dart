@@ -105,6 +105,16 @@ void main() {
     expect(nova.display(nova.cells.single), 'NOVA 4');
   });
 
+  test('toCsv writes the compared columns with quoted values', () {
+    final detail = ShelfDetail.fromJson({
+      'id': 3, 'name': 'Mie', 'store_context': '', 'description': '', 'owner': 'Rani', 'item_count': 2,
+      'save_count': 0, 'products': [{'id': 1, 'name': 'Mi "Pedas"'}, {'id': 2, 'name': 'B'}], 'compared': [1, 2],
+      'rows': [{'label': 'Natrium', 'kind': 'number', 'unit': 'mg', 'cells': [
+        {'value': 900, 'best': false, 'product_id': 1}, {'value': null, 'best': false, 'product_id': 2}]}],
+    });
+    expect(detail.toCsv(), '"Kriteria","Mi ""Pedas""","B"\n"Natrium","900 mg","Tidak diketahui"');
+  });
+
   test('apiError reads flat DRF validation errors', () {
     expect(apiError({'product_id': ['Produk tidak ada di shelf ini.']}), 'Produk tidak ada di shelf ini.');
   });

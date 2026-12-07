@@ -17,6 +17,7 @@ class Shelf {
   final String owner;
   final int itemCount;
   final int saveCount;
+  final List<String> images;
 
   Shelf.fromJson(Map<String, dynamic> json)
       : id = json['id'],
@@ -27,7 +28,8 @@ class Shelf {
         isPrivate = json['is_private'] ?? false,
         owner = json['owner'],
         itemCount = json['item_count'],
-        saveCount = json['save_count'];
+        saveCount = json['save_count'],
+        images = List<String>.from(json['images'] ?? const []);
 }
 
 class ShelfProduct {
@@ -128,6 +130,15 @@ class ShelfDetail {
         rows = [for (final r in json['rows']) ComparisonRow.fromJson(r)],
         saved = json['saved'] ?? false,
         isOwner = json['is_owner'] ?? false;
+
+  /// The comparison table as CSV, with the values shown in the app.
+  String toCsv() {
+    String cell(Object? v) => '"${v.toString().replaceAll('"', '""')}"';
+    return [
+      ['Kriteria', for (final p in comparedProducts) p.name].map(cell).join(','),
+      for (final r in rows) [r.label, for (final c in r.cells) r.display(c)].map(cell).join(','),
+    ].join('\n');
+  }
 
   List<ShelfProduct> get comparedProducts => [for (final id in compared) products.firstWhere((p) => p.id == id)];
 }

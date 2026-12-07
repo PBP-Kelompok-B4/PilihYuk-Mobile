@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
@@ -98,6 +99,18 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
     }
   }
 
+  Future<void> _duplicate() async {
+    try {
+      final r = await sendJson(context.read<CookieRequest>(), 'POST', '${_url}duplicate/');
+      if (!mounted) return;
+      if (r.status != 201) return _snack(apiError(r.data));
+      _snack('Salinan dibuat di Shelf Saya sebagai shelf privat.');
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ShelfDetailPage(shelfId: r.data['id'])));
+    } on Exception {
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+    }
+  }
+
   Future<void> _open(Widget page) async {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
     if (mounted) _reload();
@@ -115,6 +128,21 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
           appBar: AppBar(
             title: Text(detail?.shelf.name ?? 'Shelf'),
             actions: [
+              if (detail != null && detail.compared.isNotEmpty)
+                IconButton(
+                  tooltip: 'Salin tabel (CSV)',
+                  icon: const Icon(Icons.table_view_outlined),
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: detail.toCsv()));
+                    if (mounted) _snack('Tabel disalin sebagai CSV.');
+                  },
+                ),
+              if (detail != null && loggedIn)
+                IconButton(
+                  tooltip: 'Duplikat shelf',
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: _duplicate,
+                ),
               if (isOwner) ...[
                 IconButton(
                   tooltip: 'Edit shelf',

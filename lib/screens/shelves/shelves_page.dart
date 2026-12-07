@@ -38,6 +38,7 @@ class ShelvesPage extends StatelessWidget {
 Future<void> _open(BuildContext context, Widget page) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
+const shelfContexts = ['Minimarket', 'Kantor', 'Dapur'];
 const shelfSorts = {'terbaru': 'Terbaru', 'populer': 'Populer', 'produk': 'Produk terbanyak'};
 
 class _PublicShelves extends StatefulWidget {
@@ -50,6 +51,8 @@ class _PublicShelves extends StatefulWidget {
 class _PublicShelvesState extends State<_PublicShelves> {
   String _query = '';
   String _sort = shelfSorts.keys.first;
+  String? _context;
+  Shelf? _featured;
   final List<Shelf> _shelves = [];
   int _page = 0;
   int _numPages = 1;
@@ -61,6 +64,20 @@ class _PublicShelvesState extends State<_PublicShelves> {
   void initState() {
     super.initState();
     _loadMore();
+    _loadFeatured();
+  }
+
+  /// The most saved public shelf with at least two products, like the web landing page.
+  Future<void> _loadFeatured() async {
+    try {
+      final data = await context.read<CookieRequest>().get('$baseUrl/api/v1/shelves/?urutan=populer');
+      final top = [for (final item in data['results']) Shelf.fromJson(item)]
+          .where((s) => s.itemCount >= 2 && s.saveCount > 0)
+          .firstOrNull;
+      if (mounted) setState(() => _featured = top);
+    } on Exception {
+      // The highlight is optional; the list below shows its own error.
+    }
   }
 
   Future<void> _loadMore() async {
@@ -71,7 +88,8 @@ class _PublicShelvesState extends State<_PublicShelves> {
     });
     try {
       final data = await context.read<CookieRequest>().get('$baseUrl/api/v1/shelves/'
-          '?q=${Uri.encodeQueryComponent(_query)}&urutan=$_sort&page=${_page + 1}');
+          '?q=${Uri.encodeQueryComponent(_query)}&konteks=${Uri.encodeQueryComponent(_context ?? '')}'
+          '&urutan=$_sort&page=${_page + 1}');
       if (!mounted || generation != _generation) return;
       setState(() {
         _shelves.addAll([for (final item in data['results']) Shelf.fromJson(item)]);
@@ -126,6 +144,15 @@ class _PublicShelvesState extends State<_PublicShelves> {
                   _reload();
                 },
               ),
+            for (final name in shelfContexts)
+              FilterChip(
+                label: Text(name),
+                selected: _context == name,
+                onSelected: (on) {
+                  _context = on ? name : null;
+                  _reload();
+                },
+              ),
           ]),
         ),
         Expanded(
@@ -138,6 +165,11 @@ class _PublicShelvesState extends State<_PublicShelves> {
               _ => ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
+                    if (_featured case final top? when _query.isEmpty && _context == null) ...[
+                      Text('Shelf paling banyak disimpan', style: Theme.of(context).textTheme.labelLarge),
+                      _ShelfCard(shelf: top, onChanged: _reload, highlighted: true),
+                      const Divider(),
+                    ],
                     for (final s in _shelves) _ShelfCard(shelf: s, onChanged: _reload),
                     if (_failed) const Text('Gagal memuat shelf berikutnya.', textAlign: TextAlign.center),
                     if (_page < _numPages)
@@ -228,16 +260,18 @@ Widget _message(String text) => ListView(
     );
 
 class _ShelfCard extends StatelessWidget {
-  const _ShelfCard({required this.shelf, required this.onChanged});
+  const _ShelfCard({required this.shelf, required this.onChanged, this.highlighted = false});
 
   final Shelf shelf;
   final VoidCallback onChanged;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      color: highlighted ? Theme.of(context).colorScheme.primaryContainer : null,
       child: InkWell(
         onTap: () async {
           await _open(context, ShelfDetailPage(shelfId: shelf.id));
@@ -248,6 +282,15 @@ class _ShelfCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (shelf.images.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(spacing: 8, children: [
+                    for (final url in shelf.images)
+                      Image.network(url, height: 56, width: 56, fit: BoxFit.contain, excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) => const SizedBox(width: 56, height: 56)),
+                  ]),
+                ),
               Text(shelf.name, style: textTheme.titleMedium),
               if (shelf.storeContext.isNotEmpty) Text(shelf.storeContext, style: textTheme.bodySmall),
               if (shelf.description.isNotEmpty)

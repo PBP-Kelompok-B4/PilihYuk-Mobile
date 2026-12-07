@@ -52,10 +52,14 @@ class ComparisonCell {
   final bool best;
   final int productId;
 
+  /// The system's Green-Score estimate, shown only when the official grade is missing.
+  final String estimate;
+
   ComparisonCell.fromJson(Map<String, dynamic> json)
       : value = json['value'],
         best = json['best'] ?? false,
-        productId = json['product_id'];
+        productId = json['product_id'],
+        estimate = json['estimate'] ?? '';
 
   bool get isEmpty => value == null || value == '';
 }
@@ -82,7 +86,7 @@ class ComparisonRow {
   /// Same rule as the web table: an empty value opens the row's field, "unknown" opens an empty form.
   List<String>? correctionFields(ComparisonCell cell) {
     if (cell.isEmpty) return field == null ? null : [field!];
-    return cell.value == 'unknown' ? const [] : null;
+    return cell.value == 'unknown' && cell.estimate.isEmpty ? const [] : null;
   }
 
   /// The tag under a best number, as in the design: "Tertinggi" or "Terendah". Grades get no tag.
@@ -94,11 +98,20 @@ class ComparisonRow {
   String display(ComparisonCell cell) {
     final value = cell.value;
     if (cell.isEmpty) return 'Tidak diketahui';
-    if (kind == 'nutri' || kind == 'green') return value.toString().toUpperCase();
+    if (cell.estimate.isNotEmpty) return '${grade(cell.estimate)} · Estimasi';
+    if (kind == 'nova') return 'NOVA $value';
+    if (kind == 'nutri' || kind == 'green') return grade(value.toString());
     if (value is num && unit.isNotEmpty) return '$value $unit';
     return value.toString();
   }
 }
+
+/// A grade as the web shows it: "a-plus" is A+, "unknown" and "not-applicable" stay as they are.
+String grade(String value) => switch (value) {
+      'a-plus' => 'A+',
+      'unknown' || 'not-applicable' => value,
+      _ => value.toUpperCase(),
+    };
 
 class ShelfDetail {
   final Shelf shelf;

@@ -91,6 +91,20 @@ void main() {
     expect([up, down, grade, plain].map((r) => r.bestTag(r.cells.single)), ['Tertinggi', 'Terendah', null, null]);
   });
 
+  test('display follows the web table for grades, NOVA and estimates', () {
+    ComparisonRow row(String kind, List<Map<String, dynamic>> cells) =>
+        ComparisonRow.fromJson({'label': 'x', 'kind': kind, 'cells': cells});
+    final green = row('green', [
+      {'value': 'a-plus', 'best': true, 'product_id': 1},
+      {'value': 'unknown', 'best': false, 'product_id': 2, 'estimate': 'c'},
+      {'value': 'unknown', 'best': false, 'product_id': 3, 'estimate': ''},
+    ]);
+    expect(green.cells.map(green.display), ['A+', 'C · Estimasi', 'unknown']);
+    expect(green.cells.map(green.correctionFields), [null, null, <String>[]]);
+    final nova = row('nova', [{'value': 4, 'best': false, 'product_id': 1}]);
+    expect(nova.display(nova.cells.single), 'NOVA 4');
+  });
+
   test('apiError reads flat DRF validation errors', () {
     expect(apiError({'product_id': ['Produk tidak ada di shelf ini.']}), 'Produk tidak ada di shelf ini.');
   });

@@ -1,10 +1,10 @@
-/// Turns a DRF error body ({"errors": {field: [..]}} or {"detail": ".."}) into one line.
+/// Turns a DRF error body ({"errors": {field: [..]}}, {"detail": ".."} or {field: [..]}) into one line.
 String apiError(dynamic data) {
-  if (data is Map && data['errors'] is Map) {
-    return [for (final v in (data['errors'] as Map).values) ...(v is List ? v : [v])].join(' ');
-  }
-  if (data is Map && data['detail'] != null) return data['detail'].toString();
-  return 'Terjadi kesalahan. Coba lagi.';
+  if (data is! Map) return 'Terjadi kesalahan. Coba lagi.';
+  if (data['detail'] != null) return data['detail'].toString();
+  final errors = data['errors'] is Map ? data['errors'] as Map : data;
+  final text = [for (final v in errors.values) ...(v is List ? v : [v])].join(' ');
+  return text.isEmpty ? 'Terjadi kesalahan. Coba lagi.' : text;
 }
 
 class Shelf {
@@ -48,10 +48,14 @@ class ShelfProduct {
 class ComparisonCell {
   final dynamic value;
   final bool best;
+  final int productId;
 
   ComparisonCell.fromJson(Map<String, dynamic> json)
       : value = json['value'],
-        best = json['best'] ?? false;
+        best = json['best'] ?? false,
+        productId = json['product_id'];
+
+  bool get isEmpty => value == null || value == '';
 }
 
 class ComparisonRow {
@@ -59,6 +63,7 @@ class ComparisonRow {
   final String kind;
   final String unit;
   final bool preferred;
+  final String? field;
   final List<ComparisonCell> cells;
 
   ComparisonRow.fromJson(Map<String, dynamic> json)
@@ -66,11 +71,19 @@ class ComparisonRow {
         kind = json['kind'],
         unit = json['unit'] ?? '',
         preferred = json['preferred'] ?? false,
+        field = json['field'],
         cells = [for (final c in json['cells']) ComparisonCell.fromJson(c)];
+
+  /// The correction form fields for this cell, or null when it has nothing to correct.
+  /// Same rule as the web table: an empty value opens the row's field, "unknown" opens an empty form.
+  List<String>? correctionFields(ComparisonCell cell) {
+    if (cell.isEmpty) return field == null ? null : [field!];
+    return cell.value == 'unknown' ? const [] : null;
+  }
 
   String display(ComparisonCell cell) {
     final value = cell.value;
-    if (value == null || value == '') return 'Tidak diketahui';
+    if (cell.isEmpty) return 'Tidak diketahui';
     if (kind == 'nutri' || kind == 'green') return value.toString().toUpperCase();
     if (value is num && unit.isNotEmpty) return '$value $unit';
     return value.toString();

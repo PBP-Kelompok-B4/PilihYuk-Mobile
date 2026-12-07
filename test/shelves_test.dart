@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/shelves/shelf_detail_page.dart';
 
 void main() {
   test('Shelf.fromJson reads the shelf list API fields', () {
@@ -29,9 +31,9 @@ void main() {
       'compared': [2, 1],
       'rows': [
         {'label': 'Nutri-Score', 'kind': 'nutri', 'unit': '', 'cells': [
-          {'value': 'b', 'best': true}, {'value': null, 'best': false}]},
+          {'value': 'b', 'best': true, 'product_id': 2}, {'value': null, 'best': false, 'product_id': 1}]},
         {'label': 'Protein', 'kind': 'number', 'unit': 'g', 'preferred': true, 'cells': [
-          {'value': 9.0, 'best': true}, {'value': 'unknown', 'best': false}]},
+          {'value': 9.0, 'best': true, 'product_id': 2}, {'value': 'unknown', 'best': false, 'product_id': 1}]},
       ],
     });
     expect([detail.isOwner, detail.shelf.notes, detail.shelf.isPrivate], [true, 'Murah', true]);
@@ -40,6 +42,49 @@ void main() {
     expect(nutri.cells.map(nutri.display), ['B', 'Tidak diketahui']);
     expect(protein.cells.map(protein.display), ['9.0 g', 'unknown']);
     expect([protein.preferred, protein.cells.first.best], [true, true]);
+  });
+
+  test('correctionFields follows the web table rule', () {
+    final row = ComparisonRow.fromJson({'label': 'Natrium', 'kind': 'number', 'unit': 'mg', 'field': 'sodium_100g',
+      'cells': [
+        {'value': null, 'best': false, 'product_id': 1},
+        {'value': 'unknown', 'best': false, 'product_id': 2},
+        {'value': 120.0, 'best': true, 'product_id': 3},
+      ]});
+    final grade = ComparisonRow.fromJson({'label': 'Nutri-Score', 'kind': 'nutri', 'field': null,
+      'cells': [{'value': null, 'best': false, 'product_id': 1}]});
+    expect(row.cells.map(row.correctionFields), [['sodium_100g'], <String>[], null]);
+    expect(grade.correctionFields(grade.cells.single), null);
+    expect(row.cells.first.productId, 1);
+  });
+
+  testWidgets('ComparisonTable offers Pilih ini and Bantu lengkapi', (tester) async {
+    final detail = ShelfDetail.fromJson({
+      'id': 3, 'name': 'Mie', 'store_context': '', 'description': '', 'owner': 'Rani', 'item_count': 2,
+      'save_count': 0, 'products': [{'id': 1, 'name': 'A'}, {'id': 2, 'name': 'B'}], 'compared': [1, 2],
+      'rows': [{'label': 'Natrium', 'kind': 'number', 'unit': 'mg', 'field': 'sodium_100g', 'cells': [
+        {'value': null, 'best': false, 'product_id': 1}, {'value': 90.0, 'best': false, 'product_id': 2}]}],
+    });
+    final chosen = <String>[];
+    final corrected = <String>[];
+    Future<void> pump({required bool loggedIn}) => tester.pumpWidget(MaterialApp(home: Scaffold(
+          body: ComparisonTable(
+            detail: detail,
+            onChoose: loggedIn ? (p) => chosen.add(p.name) : null,
+            onCorrect: (cell, fields) => corrected.add('${cell.productId} $fields'),
+          ),
+        )));
+
+    await pump(loggedIn: false);
+    expect(find.text('Pilih ini'), findsNothing);
+    await pump(loggedIn: true);
+    await tester.tap(find.text('Pilih ini').last);
+    await tester.tap(find.textContaining('Bantu lengkapi'));
+    expect([chosen, corrected], [['B'], ['1 [sodium_100g]']]);
+  });
+
+  test('apiError reads flat DRF validation errors', () {
+    expect(apiError({'product_id': ['Produk tidak ada di shelf ini.']}), 'Produk tidak ada di shelf ini.');
   });
 
   test('apiError joins DRF field errors', () {

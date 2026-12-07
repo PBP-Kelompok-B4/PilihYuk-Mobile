@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/module_navigation.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_candidates_page.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
 
@@ -192,17 +193,43 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
           Text('Perbandingan', style: textTheme.titleMedium),
           Text('Centang hingga $maxCompared produk. Nilai terbaik ditandai hijau.', style: textTheme.bodySmall),
           const SizedBox(height: 8),
-          ComparisonTable(detail: detail),
+          ComparisonTable(
+            detail: detail,
+            onChoose: loggedIn ? (product) => _choose(detail, product) : null,
+            onCorrect: (cell, fields) async {
+              if (await openCorrectionForm(context, productId: cell.productId, fields: fields)) _reload();
+            },
+          ),
         ],
       ],
     );
   }
+
+  Future<void> _choose(ShelfDetail detail, ShelfProduct product) async {
+    try {
+      final r = await sendJson(context.read<CookieRequest>(), 'POST', '$baseUrl/api/v1/preferences/decisions/', {
+        'product_id': product.id,
+        'shelf_id': detail.shelf.id,
+        'compared_product_ids': detail.compared,
+      });
+      if (!mounted) return;
+      _snack(r.status == 201 ? '${product.name} dicatat di Riwayat Keputusan.' : apiError(r.data));
+    } on Exception {
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+    }
+  }
 }
 
 class ComparisonTable extends StatelessWidget {
-  const ComparisonTable({super.key, required this.detail});
+  const ComparisonTable({super.key, required this.detail, this.onChoose, this.onCorrect});
 
   final ShelfDetail detail;
+
+  /// Records the chosen product as a decision. Null hides the "Pilih ini" row (guests).
+  final void Function(ShelfProduct product)? onChoose;
+
+  /// Opens the correction form for an unknown cell with the given fields.
+  final void Function(ComparisonCell cell, List<String> fields)? onCorrect;
 
   @override
   Widget build(BuildContext context) {
@@ -222,16 +249,31 @@ class ComparisonTable extends StatelessWidget {
               DataCell(Text(row.preferred ? '${row.label} ★' : row.label,
                   semanticsLabel: row.preferred ? '${row.label}, sesuai preferensimu' : null)),
               for (final cell in row.cells)
-                DataCell(Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: cell.best
-                      ? BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(4))
-                      : null,
-                  child: Text(
-                    row.display(cell),
-                    style: TextStyle(fontWeight: cell.best ? FontWeight.bold : null),
-                    semanticsLabel: cell.best ? '${row.display(cell)}, terbaik' : null,
-                  ),
+                DataCell(switch (row.correctionFields(cell)) {
+                  final fields? when onCorrect != null => TextButton(
+                      onPressed: () => onCorrect!(cell, fields),
+                      child: Text('${row.display(cell)}\nBantu lengkapi', textAlign: TextAlign.center),
+                    ),
+                  _ => Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: cell.best
+                          ? BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(4))
+                          : null,
+                      child: Text(
+                        row.display(cell),
+                        style: TextStyle(fontWeight: cell.best ? FontWeight.bold : null),
+                        semanticsLabel: cell.best ? '${row.display(cell)}, terbaik' : null,
+                      ),
+                    ),
+                }),
+            ]),
+          if (onChoose != null)
+            DataRow(cells: [
+              const DataCell(Text('Keputusan')),
+              for (final p in detail.comparedProducts)
+                DataCell(FilledButton.tonal(
+                  onPressed: () => onChoose!(p),
+                  child: Text('Pilih ini', semanticsLabel: 'Pilih ${p.name}'),
                 )),
             ]),
         ],

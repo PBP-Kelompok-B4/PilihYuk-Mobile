@@ -19,5 +19,8 @@ void main() {
       await settle();
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
     }
+    // The drawer test uses real API clients with simulated time. Let the
+    // recommendations read timeout settle after navigating away.
+    await tester.pump(const Duration(seconds: 21));
   });
 }

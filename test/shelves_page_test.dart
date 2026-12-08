@@ -40,4 +40,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(request.urls.last, contains('konteks=Dapur&urutan=populer&page=1'));
   });
+
+  testWidgets('Buat shelf opens the form and the list reloads after it closes', (tester) async {
+    late FakeRequest request;
+    request = FakeRequest(() => request.urls.last.contains('/mine/')
+        ? {'own': {'results': []}, 'saved': {'results': []}}
+        : {'results': [], 'page': 1, 'num_pages': 1, 'count': 0})
+      ..loggedIn = true;
+    await tester.pumpWidget(Provider<CookieRequest>.value(
+      value: request,
+      child: const MaterialApp(home: ShelvesPage()),
+    ));
+    await tester.tap(find.text('Shelf Saya'));
+    await tester.pumpAndSettle();
+    final before = request.urls.where((url) => url.contains('/mine/')).length;
+
+    await tester.tap(find.text('Buat shelf'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nama shelf'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(request.urls.where((url) => url.contains('/mine/')).length, before + 1);
+  });
 }

@@ -47,7 +47,7 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
   // Errors already show in the FutureBuilder, so pull to refresh must not rethrow them.
   Future<void> _reload() {
     if (!mounted) return Future.value();
-    setState(() => _detail = _fetch());
+    setState(() { _detail = _fetch(); });
     return _detail.then((_) {}, onError: (_) {});
   }
 

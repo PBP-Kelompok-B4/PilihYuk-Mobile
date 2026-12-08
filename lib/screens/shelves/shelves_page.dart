@@ -256,7 +256,7 @@ class _MyShelvesState extends State<_MyShelves> {
 
   Future<void> _reload() {
     if (!mounted) return Future.value();
-    setState(() => _shelves = _fetch());
+    setState(() { _shelves = _fetch(); });
     return _shelves.then((_) {}, onError: (_) {});
   }
 

@@ -34,7 +34,7 @@ class _ShelfCandidatesPageState extends State<ShelfCandidatesPage> {
       if (!mounted) return;
       if (r.status == 201) {
         messenger.showSnackBar(SnackBar(content: Text('${product.name} ditambahkan ke shelf.')));
-        setState(() => _products = _fetch());
+        setState(() { _products = _fetch(); });
       } else {
         messenger.showSnackBar(SnackBar(content: Text(apiError(r.data))));
       }

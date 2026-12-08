@@ -68,7 +68,14 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.shelf == null ? 'Buat shelf' : 'Edit shelf')),
+      appBar: AppBar(
+        title: Text(widget.shelf == null ? 'Buat shelf' : 'Edit shelf'),
+        // The edit form is only opened from the shelf's detail page, so going back shows the shelf.
+        actions: [
+          if (widget.shelf != null)
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Lihat Shelf ↗')),
+        ],
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

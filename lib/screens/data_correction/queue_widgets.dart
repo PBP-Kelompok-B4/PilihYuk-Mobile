@@ -129,76 +129,128 @@ class QueueProductCard extends StatelessWidget {
     super.key,
     required this.product,
     required this.onContribute,
+    this.maxShelfCount,
   });
 
   final QueueProduct product;
   final VoidCallback onContribute;
 
+  /// Highest shelf count on the page, so the bar shows how often this product appears relative to it.
+  final int? maxShelfCount;
+
   @override
   Widget build(BuildContext context) {
+    const line = Divider(height: 1, color: CorrectionColors.border);
+    const pad = EdgeInsets.symmetric(
+      horizontal: CorrectionSizes.gapMd,
+      vertical: CorrectionSizes.gapSm,
+    );
+    final shelfCount = product.shelfCount;
+    final max = maxShelfCount ?? 0;
     return Container(
       margin: const EdgeInsets.only(bottom: CorrectionSizes.gapSm),
-      padding: const EdgeInsets.all(CorrectionSizes.gapMd),
       decoration: CorrectionDecorations.card,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ProductImage(url: product.imageUrl),
-              const SizedBox(width: CorrectionSizes.gapSm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.productName.trim().isEmpty
-                          ? 'Produk tanpa nama'
-                          : product.productName,
-                      style: CorrectionText.itemTitle,
-                    ),
-                    if (product.subtitle.isNotEmpty)
-                      Text(product.subtitle, style: CorrectionText.caption),
-                  ],
+          Padding(
+            padding: const EdgeInsets.all(CorrectionSizes.gapMd),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ProductImage(url: product.imageUrl),
+                const SizedBox(width: CorrectionSizes.gapSm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.productName.trim().isEmpty
+                            ? 'Produk tanpa nama'
+                            : product.productName,
+                        style: CorrectionText.itemTitle,
+                      ),
+                      if (product.subtitle.isNotEmpty)
+                        Text(product.subtitle, style: CorrectionText.caption),
+                    ],
+                  ),
                 ),
+              ],
+            ),
+          ),
+          line,
+          Padding(
+            padding: pad,
+            child: Semantics(
+              label: 'Data yang kurang',
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final entry in product.missing)
+                    _MissingChip(label: entry.label),
+                ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: CorrectionSizes.gapSm),
-          const Text('Data yang kurang:', style: CorrectionText.caption),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final entry in product.missing)
-                _MissingChip(label: entry.label),
-            ],
-          ),
-          const SizedBox(height: CorrectionSizes.gapSm),
-          Wrap(
-            spacing: CorrectionSizes.gapSm,
-            runSpacing: CorrectionSizes.gapXs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              QueueStatusChip(
+          if (shelfCount != null) ...[
+            line,
+            Padding(
+              padding: pad,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${formatThousands(shelfCount)}× ',
+                          style: CorrectionText.itemTitle,
+                        ),
+                        const TextSpan(
+                          text: 'muncul di shelf',
+                          style: CorrectionText.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: max > 0 ? shelfCount / max : 0,
+                      minHeight: 4,
+                      color: CorrectionColors.primary,
+                      backgroundColor: CorrectionColors.tertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          line,
+          Padding(
+            padding: pad,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: QueueStatusChip(
                 status: product.status,
                 label: product.statusLabel,
               ),
-              if (product.shelfCount case final count?)
-                Text(
-                  'Ada di ${formatThousands(count)} shelf',
-                  style: CorrectionText.caption,
-                ),
-            ],
+            ),
           ),
-          const SizedBox(height: CorrectionSizes.gapSm),
-          FilledButton.icon(
-            onPressed: onContribute,
-            style: CorrectionButtons.tonal,
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Lengkapi Data'),
+          line,
+          Padding(
+            padding: pad,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.icon(
+                onPressed: onContribute,
+                style: CorrectionButtons.tonal,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Lengkapi Data'),
+              ),
+            ),
           ),
         ],
       ),

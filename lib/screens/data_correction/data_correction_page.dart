@@ -210,17 +210,21 @@ class _DataCorrectionPageState extends State<DataCorrectionPage> {
       children: [
         if (loading)
           const LinearProgressIndicator(color: CorrectionColors.primary),
+        const Text('Antrean Kelengkapan Data', style: CorrectionText.pageTitle),
+        const SizedBox(height: CorrectionSizes.gapSm),
         const Text(
           'Bantu lengkapi data produk yang sering muncul di shelf. Nama pengaju tidak ditampilkan.',
           style: CorrectionText.bodyMuted,
         ),
+        const SizedBox(height: CorrectionSizes.gapMd),
+        const _ContributionGuide(),
         const SizedBox(height: CorrectionSizes.gapMd),
         QueueStatsGrid(
           stats: queue.stats,
           shelfAvailable: queue.shelfAvailable,
         ),
         const SizedBox(height: CorrectionSizes.gapSm),
-        const Text('Urutkan', style: CorrectionText.label),
+        const Text('Urutkan:', style: CorrectionText.label),
         const SizedBox(height: CorrectionSizes.gapXs),
         Wrap(
           spacing: CorrectionSizes.gapXs,
@@ -267,8 +271,20 @@ class _DataCorrectionPageState extends State<DataCorrectionPage> {
           for (final product in queue.results)
             QueueProductCard(
               product: product,
+              maxShelfCount: queue.results
+                  .map((p) => p.shelfCount ?? 0)
+                  .fold<int>(0, (a, b) => a > b ? a : b),
               onContribute: () => _contribute(product),
             ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: CorrectionSizes.gapXs,
+            ),
+            child: Text(
+              'Menampilkan ${queue.results.length} dari ${formatThousands(queue.count)} produk yang perlu dilengkapi.',
+              style: CorrectionText.meta,
+            ),
+          ),
           PageNav(
             page: queue.page,
             numPages: queue.numPages,
@@ -308,6 +324,46 @@ class _DataCorrectionPageState extends State<DataCorrectionPage> {
       text: 'Tidak ada produk yang kekurangan data jenis ini. Coba jenis data lain.',
       actionLabel: 'Bersihkan filter',
       onAction: () => _show(sort: queue.sort),
+    );
+  }
+}
+
+/// "Panduan kontribusi" from the Figma queue page: what can be filled in and how.
+class _ContributionGuide extends StatelessWidget {
+  const _ContributionGuide();
+
+  static const _rules = [
+    'Isi sesuai kemasan atau sumber tepercaya seperti Open Food Facts.',
+    'Angka gizi ditulis per 100 g; natrium dalam mg.',
+    'NOVA diisi 1 sampai 4.',
+    'Satu pengajuan bisa berisi beberapa field. Kurator meninjau tiap field sebelum data berubah.',
+    'Nama pengaju tidak ditampilkan di antrean.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: CorrectionColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: CorrectionSizes.cardRadius,
+        side: BorderSide(color: CorrectionColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          title: const Text('Panduan kontribusi', style: CorrectionText.label),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final rule in _rules)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('•  $rule', style: CorrectionText.meta),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

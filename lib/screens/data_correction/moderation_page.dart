@@ -161,9 +161,29 @@ class _ModerationPageState extends State<ModerationPage> {
       children: [
         if (loading)
           const LinearProgressIndicator(color: CorrectionColors.primary),
+        const Text('Admin › Moderasi Data', style: CorrectionText.meta),
+        const SizedBox(height: CorrectionSizes.gapSm),
+        const Text('Moderasi Data', style: CorrectionText.pageTitle),
+        const SizedBox(height: CorrectionSizes.gapSm),
         const Text(
           'Tinjau koreksi data produk hasil kontribusi pengguna. Setujui atau tolak per field.',
           style: CorrectionText.bodyMuted,
+        ),
+        const SizedBox(height: CorrectionSizes.gapMd),
+        OutlinedButton(
+          onPressed: _tab == ModerationQueue.panduan
+              ? null
+              : () => _selectTab(ModerationQueue.panduan),
+          style: CorrectionButtons.outlined().copyWith(
+            backgroundColor: const WidgetStatePropertyAll(
+              CorrectionColors.surface,
+            ),
+            minimumSize: const WidgetStatePropertyAll(
+              Size.fromHeight(CorrectionSizes.buttonHeight),
+            ),
+            alignment: Alignment.centerLeft,
+          ),
+          child: const Text('Panduan moderator'),
         ),
         const SizedBox(height: CorrectionSizes.gapMd),
         _stats(queue.stats),

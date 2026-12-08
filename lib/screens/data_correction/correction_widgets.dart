@@ -94,22 +94,22 @@ class FilterChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? CorrectionColors.primary : CorrectionColors.ink;
+    // Dark pill when selected, as in the mobile Figma.
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       onSelected: (_) => onSelected(),
       showCheckmark: false,
       backgroundColor: CorrectionColors.surface,
-      selectedColor: CorrectionColors.soft,
+      selectedColor: CorrectionColors.ink,
       side: BorderSide(
-        color: selected ? CorrectionColors.primary : CorrectionColors.tertiary,
+        color: selected ? CorrectionColors.ink : CorrectionColors.border,
       ),
       shape: const StadiumBorder(),
       labelStyle: TextStyle(
-        color: color,
+        color: selected ? Colors.white : CorrectionColors.ink,
         fontSize: 13,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
       ),
     );
   }

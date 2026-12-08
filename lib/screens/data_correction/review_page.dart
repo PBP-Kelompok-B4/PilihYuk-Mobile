@@ -157,6 +157,13 @@ class _ReviewPageState extends State<ReviewPage> {
     return ListView(
       padding: const EdgeInsets.all(CorrectionSizes.inset),
       children: [
+        const Text(
+          'Admin › Moderasi Data › Review',
+          style: CorrectionText.meta,
+        ),
+        const SizedBox(height: CorrectionSizes.gapSm),
+        const Text('Review pengajuan', style: CorrectionText.pageTitle),
+        const SizedBox(height: CorrectionSizes.gapMd),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: CorrectionDecorations.card,

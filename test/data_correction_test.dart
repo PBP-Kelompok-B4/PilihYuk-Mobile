@@ -256,7 +256,10 @@ void main() {
       );
       expect(find.widgetWithText(ChoiceChip, 'Semua'), findsOneWidget);
       expect(find.text('BLUE BAND CAKE & COOKIE'), findsOneWidget);
-      expect(find.text('Ada di 5 shelf'), findsNWidgets(2));
+      expect(
+        find.text('5× muncul di shelf', findRichText: true),
+        findsNWidgets(2),
+      );
       expect(find.text('Perlu verifikasi'), findsOneWidget);
       expect(find.text('Perlu kontribusi'), findsOneWidget);
       expect(find.text('Halaman 1 dari 18'), findsOneWidget);

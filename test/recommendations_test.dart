@@ -83,13 +83,34 @@ Future<void> start(
   await t.pump();
 }
 
+/// Brings [finder] on screen in the page's list, scrolling up to the top first if needed.
+Future<void> reveal(WidgetTester t, Finder target) async {
+  final finder = target.hitTestable();
+  if (finder.evaluate().isNotEmpty) return;
+  // Jumps instead of drags, so a drag never lands on the search field.
+  final position = t
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position;
+  position.jumpTo(0);
+  await t.pumpAndSettle();
+  while (finder.evaluate().isEmpty &&
+      position.pixels < position.maxScrollExtent) {
+    position.jumpTo(
+      (position.pixels + 200).clamp(0, position.maxScrollExtent).toDouble(),
+    );
+    await t.pumpAndSettle();
+  }
+}
+
 Future<void> tap(WidgetTester t, Finder finder) async {
+  await reveal(t, finder);
   await t.ensureVisible(finder);
   await t.tap(finder);
   await t.pumpAndSettle();
 }
 
 Future<void> search(WidgetTester t, String text) async {
+  await reveal(t, find.byType(TextField));
   await t.enterText(find.byType(TextField), text);
   await t.testTextInput.receiveAction(TextInputAction.search);
   await t.pumpAndSettle();
@@ -140,7 +161,7 @@ void main() {
         },
       );
       await t.pumpAndSettle();
-      await tap(t, find.text('Buat rekomendasi'));
+      await tap(t, find.text('Usulkan Rekomendasi'));
       await tap(t, find.widgetWithText(OutlinedButton, 'Pilih produk asal'));
       await search(t, 'teh');
       expect(request.gets.last.queryParameters['q'], 'teh');
@@ -151,22 +172,27 @@ void main() {
       );
       expect(request.gets.last.queryParameters['source_product'], '14');
       await tap(t, find.text('Teh tawar'));
+      await reveal(t, find.byType(TextFormField));
       await t.enterText(find.byType(TextFormField), ' Alasan baru ');
-      await tap(t, find.text('Simpan'));
+      await tap(t, find.text('Kirim Usulan'));
+      await reveal(t, find.text('Alasan baru'));
       expect(find.text('Alasan baru'), findsOneWidget);
       expect(find.byType(FilterChip), findsNothing);
-      await t.scrollUntilVisible(find.text('Sunting alasan'), 200);
+      await reveal(t, find.text('Sunting alasan'));
       await tap(t, find.text('Sunting alasan'));
+      await reveal(t, find.byType(TextFormField));
       await t.enterText(find.byType(TextFormField), 'Alasan revisi');
-      await tap(t, find.text('Simpan'));
+      await tap(t, find.text('Simpan perubahan'));
+      await reveal(t, find.text('Alasan revisi'));
       expect(find.text('Alasan revisi'), findsOneWidget);
-      await t.scrollUntilVisible(find.text('Tarik rekomendasi'), 200);
+      await reveal(t, find.text('Tarik rekomendasi'));
       await tap(t, find.text('Tarik rekomendasi'));
       await tap(t, find.text('Batal'));
       expect(methods, ['POST', 'PATCH']);
       await tap(t, find.text('Tarik rekomendasi'));
       await tap(t, find.text('Tarik'));
       expect(methods, ['POST', 'PATCH', 'DELETE']);
+      await reveal(t, find.text('Tidak ada rekomendasi.'));
       expect(find.text('Tidak ada rekomendasi.'), findsOneWidget);
       expect(t.takeException(), isNull);
     },
@@ -195,7 +221,7 @@ void main() {
         },
       );
       await t.pumpAndSettle();
-      await tap(t, find.text('Teh manis → Teh tawar'));
+      await tap(t, find.text('Teh manis'));
       expect(find.text('Sunting alasan'), findsNothing);
       await tap(t, find.text('Setuju · 1'));
       expect(
@@ -243,15 +269,17 @@ void main() {
       );
     });
     await start(t, request);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
     pending.completeError(Exception('offline'));
     await t.pumpAndSettle();
     await tap(t, find.text('Coba lagi'));
+    await reveal(t, find.text('Alasan halaman 1'));
     expect(find.text('Alasan halaman 1'), findsOneWidget);
-    expect(find.text('Buat rekomendasi'), findsNothing);
-    await tap(t, find.byTooltip('Halaman berikutnya'));
+    expect(find.text('Usulkan Rekomendasi'), findsNothing);
+    await tap(t, find.text('Muat lebih banyak'));
+    await reveal(t, find.text('Alasan halaman 2'));
     expect(find.text('Alasan halaman 2'), findsOneWidget);
-    await tap(t, find.text('Skor tertinggi'));
+    await tap(t, find.text('Paling banyak disetujui'));
     expect(request.gets.last.queryParameters, {
       'page': '1',
       'q': '',
@@ -260,6 +288,7 @@ void main() {
     await search(t, 'teh & susu');
     expect(request.gets.last.queryParameters['q'], 'teh & susu');
     await search(t, 'kosong');
+    await reveal(t, find.text('Tidak ada rekomendasi.'));
     expect(find.text('Tidak ada rekomendasi.'), findsOneWidget);
     expect(t.takeException(), isNull);
   });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pilihyuk_mobile/models/recommendations.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
 import 'package:pilihyuk_mobile/screens/recommendations/recommendation_api.dart';
 import 'package:pilihyuk_mobile/screens/recommendations/recommendation_widgets.dart';
 
@@ -72,73 +73,249 @@ class _RecommendationFormPageState extends State<RecommendationFormPage> {
     }
   }
 
+  void _swap() => setState(() {
+    final source = _source;
+    _source = _replacement;
+    _replacement = source;
+  });
+
+  Widget _productBox({
+    required RecommendationProduct? product,
+    required String empty,
+    required VoidCallback? onPressed,
+  }) {
+    final style =
+        CorrectionButtons.outlined(
+          border: product == null
+              ? CorrectionColors.strong
+              : CorrectionColors.primary,
+        ).copyWith(
+          backgroundColor: const WidgetStatePropertyAll(
+            CorrectionColors.surface,
+          ),
+          minimumSize: const WidgetStatePropertyAll(
+            Size.fromHeight(CorrectionSizes.buttonHeight),
+          ),
+          alignment: Alignment.centerLeft,
+        );
+    final label = product == null
+        ? empty
+        : [product.title, product.brand].where((s) => s.isNotEmpty).join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton(
+          onPressed: onPressed,
+          style: style,
+          child: Text(
+            label,
+            style: product == null
+                ? CorrectionText.bodyMuted
+                : CorrectionText.body,
+          ),
+        ),
+        if (product != null) ...[
+          const SizedBox(height: 4),
+          Text(product.metrics, style: CorrectionText.caption),
+        ],
+      ],
+    );
+  }
+
+  Widget _preview() {
+    Widget name(RecommendationProduct? product, String empty) => Text(
+      product?.title ?? empty,
+      style: product == null
+          ? CorrectionText.bodyMuted
+          : CorrectionText.itemTitle,
+    );
+    return RecommendationSection(
+      title: 'Pratinjau arah',
+      intro: 'Inilah yang akan dilihat pengguna lain.',
+      children: [
+        name(_source, 'Produk asal belum dipilih'),
+        const SizedBox(height: 6),
+        const ReplacedBy(),
+        const SizedBox(height: 6),
+        name(_replacement, 'Produk pengganti belum dipilih'),
+        const SizedBox(height: CorrectionSizes.gapSm),
+        const Text(
+          'Pratinjau dibaca satu arah: produk atas digantikan produk bawah.',
+          style: CorrectionText.caption,
+        ),
+      ],
+    );
+  }
+
+  static const _rules = [
+    'Satu usulan mewakili satu arah penggantian.',
+    'Sertakan alasan berbasis data gizi atau lingkungan.',
+    'Jangan menyertakan klaim medis atau diagnosis.',
+    'Pastikan kedua produk memang bisa saling menggantikan.',
+  ];
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_saving,
     child: Scaffold(
       appBar: AppBar(
-        title: Text(_editing ? 'Sunting alasan' : 'Buat rekomendasi'),
+        title: Text(_editing ? 'Sunting alasan' : 'Usulkan Rekomendasi'),
       ),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(CorrectionSizes.inset),
           children: [
-            if (!_editing)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 16),
-                child: Text(
-                  'Pilih produk asal, lalu pilih produk yang bisa menggantikannya. Produk harus sekategori.',
-                ),
-              ),
-            if (_source case final product?)
-              RecommendationProductSummary(
-                product: product,
-                label: 'Produk asal',
-              ),
-            if (!_editing)
-              OutlinedButton(
-                onPressed: _saving ? null : () => _choose(source: true),
-                child: Text(
-                  _source == null ? 'Pilih produk asal' : 'Ganti produk asal',
-                ),
-              ),
-            const SizedBox(height: 12),
-            if (_replacement case final product?)
-              RecommendationProductSummary(
-                product: product,
-                label: 'Produk pengganti',
-              ),
-            if (!_editing)
-              OutlinedButton(
-                onPressed: _source == null || _saving
-                    ? null
-                    : () => _choose(source: false),
-                child: Text(
-                  _replacement == null
-                      ? 'Pilih produk pengganti'
-                      : 'Ganti produk pengganti',
-                ),
-              ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _reason,
-              enabled: !_saving,
-              minLines: 3,
-              maxLines: 6,
-              maxLength: 1000,
-              decoration: const InputDecoration(
-                labelText: 'Alasan',
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
-              ),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Alasan wajib diisi.'
-                  : null,
+            Text(
+              _editing
+                  ? 'Rekomendasi › Sunting alasan'
+                  : 'Rekomendasi › Usulkan Rekomendasi',
+              style: CorrectionText.meta,
             ),
+            const SizedBox(height: CorrectionSizes.gapSm),
+            Text(
+              _editing ? 'Sunting alasan' : 'Usulkan Rekomendasi',
+              style: CorrectionText.pageTitle,
+            ),
+            const SizedBox(height: CorrectionSizes.gapSm),
+            Text(
+              _editing
+                  ? 'Pasangan produk tidak bisa diubah. Perbarui alasanmu di bawah.'
+                  : 'Ajukan produk pengganti beserta alasan yang konkret. Usulan akan ditinjau dan diberi suara oleh komunitas.',
+              style: CorrectionText.bodyMuted,
+            ),
+            const SizedBox(height: CorrectionSizes.gapMd),
+            RecommendationSection(
+              title: 'Pasangan rekomendasi',
+              intro: 'Tentukan arah penggantian dengan benar. Arah berpengaruh pada cara usulan ditampilkan. Produk harus sekategori.',
+              children: [
+                const Text(
+                  'Produk asal (yang digantikan)',
+                  style: CorrectionText.label,
+                ),
+                const SizedBox(height: 6),
+                _productBox(
+                  product: _source,
+                  empty: 'Pilih produk asal',
+                  onPressed: _editing || _saving
+                      ? null
+                      : () => _choose(source: true),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Produk ini akan digantikan oleh produk di bawah.',
+                  style: CorrectionText.caption,
+                ),
+                const SizedBox(height: CorrectionSizes.gapSm),
+                const ReplacedBy(),
+                const SizedBox(height: CorrectionSizes.gapSm),
+                const Text('Produk pengganti', style: CorrectionText.label),
+                const SizedBox(height: 6),
+                _productBox(
+                  product: _replacement,
+                  empty: 'Pilih produk pengganti',
+                  onPressed: _editing || _source == null || _saving
+                      ? null
+                      : () => _choose(source: false),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Produk ini diusulkan sebagai pengganti.',
+                  style: CorrectionText.caption,
+                ),
+                if (!_editing) ...[
+                  const SizedBox(height: CorrectionSizes.gapSm),
+                  FilledButton(
+                    onPressed:
+                        _source == null || _replacement == null || _saving
+                        ? null
+                        : _swap,
+                    style: CorrectionButtons.tonal.copyWith(
+                      minimumSize: const WidgetStatePropertyAll(
+                        Size.fromHeight(CorrectionSizes.buttonHeight),
+                      ),
+                      alignment: Alignment.centerLeft,
+                    ),
+                    child: const Text('Tukar arah'),
+                  ),
+                ],
+              ],
+            ),
+            RecommendationSection(
+              title: 'Alasan',
+              intro: 'Jelaskan perbedaan yang membuat produk pengganti lebih sesuai. Gunakan data, bukan klaim kesehatan.',
+              children: [
+                const Text('Alasan', style: CorrectionText.label),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: _reason,
+                  enabled: !_saving,
+                  minLines: 3,
+                  maxLines: 6,
+                  maxLength: 1000,
+                  style: CorrectionText.body,
+                  decoration: CorrectionInputs.decoration(
+                    hint: 'Contoh: protein lebih tinggi dan gula lebih rendah per 100 g dibanding produk asal.',
+                  ),
+                  buildCounter:
+                      (
+                        context, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => Text(
+                        '$currentLength / $maxLength karakter',
+                        style: CorrectionText.caption,
+                      ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Alasan wajib diisi.'
+                      : null,
+                ),
+                const SizedBox(height: CorrectionSizes.gapSm),
+                const RecommendationNote(
+                  'Usulan tanpa alasan konkret atau berisi klaim medis akan ditolak oleh moderator.',
+                  warning: true,
+                ),
+              ],
+            ),
+            if (!_editing) ...[
+              _preview(),
+              RecommendationSection(
+                title: 'Aturan usulan',
+                children: [
+                  for (final rule in _rules)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text('✓  $rule', style: CorrectionText.meta),
+                    ),
+                ],
+              ),
+            ],
             FilledButton(
               onPressed: _saving ? null : _submit,
-              child: Text(_saving ? 'Menyimpan…' : 'Simpan'),
+              style: CorrectionButtons.primary(),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _saving
+                      ? 'Menyimpan…'
+                      : _editing
+                      ? 'Simpan perubahan'
+                      : 'Kirim Usulan',
+                ),
+              ),
+            ),
+            const SizedBox(height: CorrectionSizes.gapXs),
+            TextButton(
+              onPressed: _saving ? null : () => Navigator.maybePop(context),
+              style: TextButton.styleFrom(
+                foregroundColor: CorrectionColors.ink,
+                alignment: Alignment.centerLeft,
+                minimumSize: const Size.fromHeight(
+                  CorrectionSizes.buttonHeight,
+                ),
+              ),
+              child: const Text('Batal'),
             ),
           ],
         ),
@@ -217,11 +394,22 @@ class _ProductPickerState extends State<_ProductPicker> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   for (final product in page.results)
-                    Card(
-                      child: ListTile(
-                        title: RecommendationProductSummary(product: product),
-                        subtitle: Text(product.category),
-                        onTap: () => Navigator.pop(context, product),
+                    Container(
+                      margin: const EdgeInsets.only(
+                        bottom: CorrectionSizes.gapXs,
+                      ),
+                      decoration: CorrectionDecorations.card,
+                      clipBehavior: Clip.antiAlias,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: ListTile(
+                          title: RecommendationProductSummary(product: product),
+                          subtitle: Text(
+                            product.category,
+                            style: CorrectionText.caption,
+                          ),
+                          onTap: () => Navigator.pop(context, product),
+                        ),
                       ),
                     ),
                   if (page.numPages > 1)

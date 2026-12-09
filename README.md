@@ -101,3 +101,32 @@ Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan
 - `dev`: tempat semua modul digabung lewat pull request.
 - Branch per modul (`product_catalog`, `shelves`, `recommendations`, `data_correction`, `preferences`) dibuat dari `main`, lalu pull request ke `dev`.
 - Tiap anggota hanya mengubah `lib/screens/<modul>/` dan `lib/models/<modul>.dart` miliknya. `main.dart`, `config.dart` dan `widgets/left_drawer.dart` dipegang Ahmad Rizki Daffaa.
+
+
+## AI Disclosure
+
+### Yasmin
+
+Saya memakai Claude Code (model Claude Opus 5.5) untuk membantu menulis dan mengubah kode, menjalankan perintah, dan merapikan dokumen. Cakupannya Modul 1 (katalog produk) di aplikasi mobile: perbaikan pengiriman CSRF untuk lookup, tambah, sunting, dan hapus produk, penggabungan branch katalog dengan `dev` di worktree terpisah, halaman Beranda, penanganan galat, tampilan tag dan kontributor, status daftar dan filter, serta `MODULE1.md` dan tes regresinya. Figma MCP saya pakai untuk membaca frame "02 · Mobile Home" supaya Beranda mengikuti desain, dengan `templates/index.html` dan `.ai/HANDOFF.md` di repositori web sebagai acuan pendukung.
+
+Sebelum AI mengubah kode, saya membagi pekerjaan menjadi fase bertahap (T1 sampai T11) dan memberi batasan tertulis di setiap fase. AI tidak boleh menjalankan `git add`, commit, push, membuat PR, atau deployment, tidak boleh mengubah repositori backend, dan tidak boleh menulis ke PWS. Pengujian penulisan data hanya dijalankan ke server Django lokal di `127.0.0.1` dengan database sementara. Transport CSRF yang sudah diperbaiki (Referer, X-CSRFToken, body form, tanpa mengikuti redirect, token baru untuk setiap penulisan) tidak boleh diubah, dan cookie sesi, password, serta token tidak boleh dicatat ke log. Setiap fase saya minta ditutup dengan `flutter analyze`, tes, build APK debug, dan tinjauan diff sebelum saya commit sendiri.
+
+Beberapa hasil AI salah atau tidak sesuai, dan saya minta diperbaiki. Untuk dropdown Nutri-Score dan Green-Score, AI awalnya mengganti nilai di luar daftar menjadi `unknown`. Akibatnya, menyunting field lain akan menimpa data produk diam-diam. Saya meminta nilai tersimpan dipertahankan sebagai pilihan tambahan dan dibuktikan dengan tes. Tes tambahan itu sekaligus menemukan galat `setState` yang mengembalikan Future di halaman detail setelah produk disunting. Dokumentasi lama masih menyebut `BASE_URL` padahal tim sudah memakai `API_BASE_URL`, dan klaim bahwa PWS mengembalikan 404 belum diperiksa ulang. Keduanya saya minta diperbarui tanpa mengklaim verifikasi yang tidak dilakukan. Tes widget dari `dev` juga sempat gagal karena data tiruan belum memuat `num_pages` untuk halaman Shelf.
+
+Tampilan Beranda paling banyak butuh arahan manual. Ikon lucide diganti ikon Material karena proyek tidak memakai `flutter_svg`, font Inter tidak ditambahkan, dan tabel pembanding memakai `ComparisonTable` milik Modul 2 alih-alih tabel baru. Penyimpangan ini saya catat di `MODULE1.md`.
+
+Atas permintaan PM, saya meminta AI mengubah `home:` di `lib/main.dart` menjadi Beranda. File itu dipegang Ahmad Rizki Daffaa, dan perilaku "Ingat saya" serta Provider CookieRequest dari `dev` tidak diubah. Beranda memakai model, `ComparisonTable`, `ShelfDetailPage`, dan `ShelvesPage` dari Modul 2 tanpa mengubahnya. Drawer belum memiliki entri Beranda dan logout masih kembali ke halaman Shelf. Keduanya tidak saya ubah dan perlu diputuskan pemilik drawer.
+
+Secara keseluruhan AI sangat membantu untuk transport HTTP, penanganan galat, tes, dan dokumentasi. Hasilnya tetap saya periksa sendiri, terutama bagian yang bisa menimpa data atau mengklaim sesuatu sudah diuji. Kamera dan izin di ponsel Android sungguhan, tampilan Beranda di perangkat, dan seluruh perilaku terhadap PWS tidak bisa dicek AI, dan saya catat sebagai butir terbuka.
+
+### Ahmad Rizki Daffaa
+
+
+### Rafael Arlen Wijanarko
+
+
+### Muhammad Rayyan Basalamah
+
+
+### Jonathan Sebastian Sindhu
+

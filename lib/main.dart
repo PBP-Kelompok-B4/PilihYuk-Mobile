@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
-import 'package:pilihyuk_mobile/screens/shelves/shelves_page.dart';
+import 'package:pilihyuk_mobile/screens/product_catalog/product_catalog_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// SharedPreferences key: false when the user logged in without "Ingat saya".
@@ -30,7 +30,7 @@ class PilihYukApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E6F4C)),
           scaffoldBackgroundColor: const Color(0xFFF7F5F0),
         ),
-        home: const ShelvesPage(),
+        home: const BerandaPage(),
       ),
     );
   }

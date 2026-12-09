@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/main.dart' show rememberKey;
 import 'package:pilihyuk_mobile/screens/forgot_password.dart';
+import 'package:pilihyuk_mobile/screens/product_catalog/product_catalog_page.dart';
 import 'package:pilihyuk_mobile/screens/register.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelves_page.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
@@ -110,6 +111,12 @@ class _LoginPageState extends State<LoginPage> {
               onPressed: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const RegisterPage())),
               child: const Text('Belum punya akun? Daftar sekarang'),
+            ),
+            TextButton.icon(
+              onPressed: () => Navigator.pushReplacement(
+                  context, MaterialPageRoute(builder: (_) => const ProductCatalogPage())),
+              icon: const Icon(Icons.arrow_back, size: 16),
+              label: const Text('Kembali ke katalog'),
             ),
           ],
         ),

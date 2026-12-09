@@ -34,11 +34,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(request.urls.last, contains('urutan=populer&page=1'));
     expect(find.text('Shelf 2'), findsNothing);
-
-    await tester.ensureVisible(find.text('Dapur'));
-    await tester.tap(find.text('Dapur'));
-    await tester.pumpAndSettle();
-    expect(request.urls.last, contains('konteks=Dapur&urutan=populer&page=1'));
   });
 
   testWidgets('Buat shelf opens the form and the list reloads after it closes', (tester) async {

@@ -279,11 +279,11 @@ void main() {
     await tap(t, find.text('Muat lebih banyak'));
     await reveal(t, find.text('Alasan halaman 2'));
     expect(find.text('Alasan halaman 2'), findsOneWidget);
-    await tap(t, find.text('Paling banyak disetujui'));
+    await tap(t, find.text('Terbaru'));
     expect(request.gets.last.queryParameters, {
       'page': '1',
       'q': '',
-      'urutan': 'skor',
+      'urutan': 'terbaru',
     });
     await search(t, 'teh & susu');
     expect(request.gets.last.queryParameters['q'], 'teh & susu');

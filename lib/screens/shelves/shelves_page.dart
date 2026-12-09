@@ -54,8 +54,7 @@ Future<void> _toggleSave(BuildContext context, Shelf shelf, VoidCallback done) a
 Future<void> _open(BuildContext context, Widget page) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
-const shelfContexts = ['Minimarket', 'Kantor', 'Dapur'];
-const shelfSorts = {'terbaru': 'Terbaru', 'populer': 'Populer', 'produk': 'Produk terbanyak'};
+const shelfSorts = {'terbaru': 'Terbaru diperbarui', 'populer': 'Populer', 'produk': 'Paling banyak produk'};
 
 class _PublicShelves extends StatefulWidget {
   const _PublicShelves();
@@ -68,11 +67,11 @@ class _PublicShelvesState extends State<_PublicShelves> {
   String _query = '';
   final _search = TextEditingController();
   String _sort = shelfSorts.keys.first;
-  String? _context;
   Shelf? _featured;
   final List<Shelf> _shelves = [];
   int _page = 0;
   int _numPages = 1;
+  int _total = 0;
   int _generation = 0;
   bool _loading = false;
   bool _failed = false;
@@ -105,13 +104,14 @@ class _PublicShelvesState extends State<_PublicShelves> {
     });
     try {
       final data = await context.read<CookieRequest>().get('$baseUrl/api/v1/shelves/'
-          '?q=${Uri.encodeQueryComponent(_query)}&konteks=${Uri.encodeQueryComponent(_context ?? '')}'
+          '?q=${Uri.encodeQueryComponent(_query)}'
           '&urutan=$_sort&page=${_page + 1}');
       if (!mounted || generation != _generation) return;
       setState(() {
         _shelves.addAll([for (final item in data['results']) Shelf.fromJson(item)]);
         _page = data['page'];
         _numPages = data['num_pages'];
+        _total = data['count'] ?? _shelves.length;
       });
     } on Exception {
       if (mounted && generation == _generation) setState(() => _failed = true);
@@ -129,7 +129,6 @@ class _PublicShelvesState extends State<_PublicShelves> {
   void _clearSearch() {
     _search.clear();
     _query = '';
-    _context = null;
     _reload();
   }
 
@@ -147,7 +146,14 @@ class _PublicShelvesState extends State<_PublicShelves> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text('Jelajahi Shelf', style: Theme.of(context).textTheme.headlineSmall),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: TextField(
             controller: _search,
             textInputAction: TextInputAction.search,
@@ -165,22 +171,14 @@ class _PublicShelvesState extends State<_PublicShelves> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(spacing: 8, children: [
+          child: Row(spacing: 8, crossAxisAlignment: CrossAxisAlignment.center, children: [
+            const Text('Urutkan:'),
             for (final MapEntry(:key, :value) in shelfSorts.entries)
               ChoiceChip(
                 label: Text(value),
                 selected: _sort == key,
                 onSelected: (_) {
                   _sort = key;
-                  _reload();
-                },
-              ),
-            for (final name in shelfContexts)
-              FilterChip(
-                label: Text(name),
-                selected: _context == name,
-                onSelected: (on) {
-                  _context = on ? name : null;
                   _reload();
                 },
               ),
@@ -192,17 +190,22 @@ class _PublicShelvesState extends State<_PublicShelves> {
             child: switch ((_shelves.isEmpty, _loading, _failed)) {
               (true, true, _) => const Center(child: CircularProgressIndicator()),
               (true, _, true) => _message('Gagal memuat shelf. Tarik ke bawah untuk mencoba lagi.'),
-              (true, _, _) => _query.isEmpty && _context == null
+              (true, _, _) => _query.isEmpty
                   ? _message('Belum ada shelf publik.')
                   : _message('Shelf tidak ditemukan.', action: ('Hapus pencarian', _clearSearch)),
               _ => ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
-                    if (_featured case final top? when _query.isEmpty && _context == null) ...[
+                    if (_featured case final top? when _query.isEmpty) ...[
                       Text('Shelf paling banyak disimpan', style: Theme.of(context).textTheme.labelLarge),
                       _ShelfCard(shelf: top, onChanged: _reload, highlighted: true),
                       const Divider(),
                     ],
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text('Menampilkan ${_shelves.length} dari $_total shelf publik',
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ),
                     for (final s in _shelves)
                       _ShelfCard(
                         shelf: s,

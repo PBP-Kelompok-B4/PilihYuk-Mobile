@@ -7,6 +7,7 @@ import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/data_correction_page.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/module_navigation.dart';
+import 'package:pilihyuk_mobile/screens/product_catalog/product_catalog_page.dart' show ProductDetailPage;
 import 'package:pilihyuk_mobile/screens/shelves/shelf_candidates_page.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
 
@@ -266,6 +267,8 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
           ComparisonTable(
             detail: detail,
             onChoose: loggedIn ? (product) => _choose(detail, product) : null,
+            onDetail: (product) => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => ProductDetailPage(id: product.id))),
             onCorrect: (cell, fields) async {
               if (await openCorrectionForm(context, productId: cell.productId, fields: fields)) _reload();
             },
@@ -321,12 +324,15 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
 }
 
 class ComparisonTable extends StatelessWidget {
-  const ComparisonTable({super.key, required this.detail, this.onChoose, this.onCorrect});
+  const ComparisonTable({super.key, required this.detail, this.onChoose, this.onDetail, this.onCorrect});
 
   final ShelfDetail detail;
 
   /// Records the chosen product as a decision. Null hides the "Pilih ini" row (guests).
   final void Function(ShelfProduct product)? onChoose;
+
+  /// Opens the product page. Null hides the "Detail" button.
+  final void Function(ShelfProduct product)? onDetail;
 
   /// Opens the correction form for an unknown cell with the given fields.
   final void Function(ComparisonCell cell, List<String> fields)? onCorrect;
@@ -339,7 +345,7 @@ class ComparisonTable extends StatelessWidget {
       child: DataTable(
         columnSpacing: 16,
         headingRowHeight: 120,
-        dataRowMaxHeight: 64,
+        dataRowMaxHeight: 112,
         columns: [
           const DataColumn(label: Text('Kriteria')),
           for (final p in detail.comparedProducts)
@@ -386,14 +392,22 @@ class ComparisonTable extends StatelessWidget {
                     ),
                 }),
             ]),
-          if (onChoose != null)
+          if (onChoose != null || onDetail != null)
             DataRow(cells: [
-              const DataCell(Text('Keputusan')),
+              const DataCell(Text('Aksi')),
               for (final p in detail.comparedProducts)
-                DataCell(FilledButton.tonal(
-                  onPressed: () => onChoose!(p),
-                  child: Text('Pilih ini', semanticsLabel: 'Pilih ${p.name}'),
-                )),
+                DataCell(Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  if (onChoose != null)
+                    FilledButton.tonal(
+                      onPressed: () => onChoose!(p),
+                      child: Text('Pilih ini', semanticsLabel: 'Pilih ${p.name}'),
+                    ),
+                  if (onDetail != null)
+                    TextButton(
+                      onPressed: () => onDetail!(p),
+                      child: Text('Detail', semanticsLabel: 'Detail ${p.name}'),
+                    ),
+                ])),
             ]),
         ],
       ),

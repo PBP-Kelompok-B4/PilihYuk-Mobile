@@ -20,7 +20,7 @@ class RecommendationsPage extends StatefulWidget {
 class _RecommendationsPageState extends State<RecommendationsPage> {
   final _search = TextEditingController();
   String _query = '';
-  String _sort = 'terbaru';
+  String _sort = 'skor';
   int _page = 1;
   late final _api =
       widget.api ?? RecommendationApi(context.read<CookieRequest>());

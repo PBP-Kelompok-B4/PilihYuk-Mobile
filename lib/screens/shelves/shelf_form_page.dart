@@ -99,13 +99,10 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
             _field(_context, 'Konteks', 'Alfamart, kopi pagi di kos, kantin kampus', max: 100),
             _field(_description, 'Deskripsi', 'Kenapa produk-produk ini saling menggantikan?', max: 280, lines: 3),
             _field(_notes, 'Catatan', 'Harganya 3 ribuan', max: 255),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Privat'),
-              subtitle: const Text('Hanya kamu yang bisa melihat shelf ini.'),
-              value: _isPrivate,
-              onChanged: (v) => setState(() => _isPrivate = v),
-            ),
+            Text('Visibilitas', style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            _visibility(false, 'Publik', 'Semua orang bisa melihat dan menyimpan shelf ini.'),
+            _visibility(true, 'Privat', 'Hanya kamu yang bisa melihat shelf ini.'),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _sending ? null : _submit,
@@ -115,6 +112,26 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
               TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batalkan perubahan')),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _visibility(bool value, String title, String subtitle) {
+    final selected = _isPrivate == value;
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      color: selected ? scheme.primaryContainer : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant, width: selected ? 2 : 1),
+      ),
+      child: ListTile(
+        selected: selected,
+        leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap: () => setState(() => _isPrivate = value),
       ),
     );
   }

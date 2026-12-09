@@ -32,16 +32,16 @@ void main() {
     }
 
     const titles = [
-      'Katalog Produk',
-      'Shelf',
-      'Rekomendasi',
-      'Antrean Data',
-      'Preferensi',
+      ('Katalog Produk', 'Katalog Produk'),
+      ('Shelf', 'Shelf'),
+      ('Rekomendasi', 'Rekomendasi'),
+      ('Lengkapi Data', 'Antrean Data'),
+      ('Preferensi', 'Preferensi'),
     ];
-    for (final title in titles) {
+    for (final (tile, title) in titles) {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await settle();
-      await tester.tap(find.widgetWithText(ListTile, title));
+      await tester.tap(find.widgetWithText(ListTile, tile));
       await settle();
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
     }

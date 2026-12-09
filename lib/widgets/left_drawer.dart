@@ -17,7 +17,7 @@ class LeftDrawer extends StatelessWidget {
     ('Katalog Produk', Icons.inventory_2_outlined, () => const ProductCatalogPage()),
     ('Shelf', Icons.view_column_outlined, () => const ShelvesPage()),
     ('Rekomendasi', Icons.thumb_up_alt_outlined, () => const RecommendationsPage()),
-    ('Antrean Data', Icons.fact_check_outlined, () => const DataCorrectionPage()),
+    ('Lengkapi Data', Icons.fact_check_outlined, () => const DataCorrectionPage()),
     ('Preferensi', Icons.tune, () => const PreferencesPage()),
   ];
 

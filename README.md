@@ -2,76 +2,102 @@
 
 > Bandingkan gizi dan jejak lingkungan sebelum pilih satu.
 
-Proyek Akhir Semester, Pemrograman Berbasis Platform (CSGE602022), Fakultas Ilmu Komputer, Universitas Indonesia, Semester Gasal 2026/2027. Kelompok 4, Kelas B, sub-tema Sustainable Food & Diet.
+Aplikasi Flutter untuk Proyek Akhir Semester Pemrograman Berbasis Platform (CSGE602022), Fasilkom UI, Gasal 2026/2027. Kelompok 4, Kelas B, sub-tema Sustainable Food & Diet.
 
 - Situs web (PWS): https://ahmad-rizki53-pilihyuk.pws.cs.ui.ac.id/
 - Repositori situs web: https://github.com/PBP-Kelompok-B4/PilihYuk
-- Desain Figma: https://www.figma.com/design/6CwhelVNc1lJ9XWB4OnYlc/Wireframe?m=auto&t=CVl65mv1cAQ71x4E-6
-- APK: menyusul
+- Desain Figma (halaman Wireframe Mobile): https://www.figma.com/design/6CwhelVNc1lJ9XWB4OnYlc/Wireframe?m=auto&t=CVl65mv1cAQ71x4E-6
+- APK: https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases (versi uji: [v1.0.0-beta](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/tag/v1.0.0-beta))
 
-## Anggota Kelompok
+## Anggota
 
-| No | Nama | NPM | Modul |
-|----|------|-----|-------|
-| 1 | Yasmin | 2506606124 | Katalog Produk |
-| 2 | Ahmad Rizki Daffaa | 2506543640 | Shelf dan Tabel Pembanding, Akun |
-| 3 | Rafael Arlen Wijanarko | 2506613514 | Rekomendasi Komunitas |
-| 4 | Muhammad Rayyan Basalamah | 2406496372 | Antrean Data |
-| 5 | Jonathan Sebastian Sindhu | 2506619650 | Preferensi Nutrisi dan Riwayat Keputusan |
+| Nama | NPM | Modul |
+|------|-----|-------|
+| Yasmin | 2506606124 | Katalog Produk |
+| Ahmad Rizki Daffaa | 2506543640 | Shelf dan Tabel Pembanding, Akun |
+| Rafael Arlen Wijanarko | 2506613514 | Rekomendasi Komunitas |
+| Muhammad Rayyan Basalamah | 2406496372 | Antrean Data |
+| Jonathan Sebastian Sindhu | 2506619650 | Preferensi Nutrisi dan Riwayat Keputusan |
 
-## Deskripsi
+## Tentang aplikasi
 
-PilihYuk Mobile adalah versi aplikasi ponsel dari situs web PilihYuk. Aplikasi ini menaruh gizi dan dampak lingkungan produk makanan dan minuman dalam satu tabel, supaya pengguna bisa memilih satu di antaranya saat berdiri di depan rak.
+Di depan rak minimarket, orang memilih satu dari beberapa produk yang mirip dalam hitungan detik. PilihYuk menaruh gizi dan dampak lingkungan produk-produk itu dalam satu tabel supaya pilihannya bisa dibandingkan.
 
-Unit kerjanya adalah shelf: kumpulan produk yang saling menggantikan karena pengguna hanya akan mengambil satu. Pengguna membuat shelf, memakainya lagi, dan halaman shelf langsung berupa tabel pembanding. Data produk berasal dari [Open Food Facts](https://world.openfoodfacts.org/).
+Unit kerjanya adalah shelf: kumpulan produk yang saling menggantikan, misalnya "mi instan goreng di minimarket". Pengguna membuat shelf, mencentang hingga 4 produk, lalu melihat tabel pembanding dengan Nutri-Score, Green-Score, NOVA dan gizi per 100 g. Nilai terbaik di tiap baris disorot. Data produk berasal dari [Open Food Facts](https://world.openfoodfacts.org/).
 
-## Modul dan Pembagian Kerja
+Aplikasi ini versi ponsel dari situs web PilihYuk. Semua data tetap di situs web, jadi perubahan dari aplikasi langsung terlihat di situs dan sebaliknya.
 
-Setiap anggota mengerjakan endpoint Django REST Framework untuk modulnya di repositori situs web, lalu halaman Flutter yang memakai endpoint tersebut di repositori ini.
+## Modul
 
-| Modul | Pengerjaan | Halaman Flutter | Endpoint API |
-|-------|------------|-----------------|--------------|
-| Katalog Produk | Yasmin | Daftar dan pencarian produk, detail produk, lookup barcode, tambah produk manual, riwayat lihat | `/api/v1/products/` |
-| Shelf dan Tabel Pembanding | Ahmad Rizki Daffaa | Daftar shelf publik dan milik sendiri, buat, ubah dan hapus shelf, tambah dan keluarkan produk, tabel pembanding | `/api/v1/shelves/` |
-| Rekomendasi Komunitas | Rafael Arlen Wijanarko | Daftar rekomendasi dengan filter dan urutan, detail, usulan, suara, ubah dan hapus | `/api/v1/recommendations/` |
-| Antrean Data | Muhammad Rayyan Basalamah | Antrean kontribusi, ajukan koreksi, koreksi saya, antrean kurator dan tinjauan | `/api/v1/corrections/` |
-| Preferensi Nutrisi dan Riwayat Keputusan | Jonathan Sebastian Sindhu | Atur preferensi, pratinjau urutan, riwayat keputusan | `/api/v1/preferences/` |
-| Akun (bersama) | Ahmad Rizki Daffaa | Masuk, daftar, keluar, drawer navigasi | `/api/v1/auth/` |
+Tiap anggota membuat endpoint Django REST Framework di repositori situs web dan halaman Flutter yang memakainya di sini.
 
-## Peran Pengguna
+| Modul | Pengerjaan | Halaman Flutter | Endpoint |
+|-------|------------|-----------------|----------|
+| Katalog Produk | Yasmin | Daftar dan cari produk, detail, lookup barcode, tambah manual, riwayat lihat | `/api/v1/products/` |
+| Shelf dan Tabel Pembanding | Ahmad Rizki Daffaa | Shelf publik dan Shelf Saya, buat, ubah dan hapus shelf, tambah dan keluarkan produk, tabel pembanding, simpan shelf | `/api/v1/shelves/` |
+| Rekomendasi Komunitas | Rafael Arlen Wijanarko | Daftar dengan filter dan urutan, detail, usulan, suara, ubah dan hapus | `/api/v1/recommendations/` |
+| Antrean Data | Muhammad Rayyan Basalamah | Antrean kontribusi, ajukan koreksi, koreksi saya, antrean dan tinjauan kurator | `/api/v1/corrections/` |
+| Preferensi dan Keputusan | Jonathan Sebastian Sindhu | Atur preferensi, pratinjau urutan, riwayat keputusan | `/api/v1/preferences/` |
+| Akun (bersama) | Ahmad Rizki Daffaa | Masuk, daftar, keluar, drawer navigasi (menu Figma dengan inisial dan nama tampilan, tanpa email), tata letak auth bersama dan toast | `/api/v1/auth/` |
+
+Modul saling terhubung. Tabel pembanding mengikuti preferensi pengguna (modul 5), tombol "Pilih ini" mencatat keputusan ke riwayat (modul 5), dan sel "Tidak diketahui" membuka form koreksi (modul 4).
+
+## Peran pengguna
 
 | Peran | Yang bisa dilakukan |
 |-------|---------------------|
-| Pengunjung | Menelusuri katalog dan shelf publik, melihat tabel pembanding, dan membaca rekomendasi |
-| Pengguna terdaftar | Semua di atas, ditambah mengelola shelf, membuat rekomendasi dan memberi suara, mengajukan koreksi data, mengatur preferensi nutrisi, dan mencatat keputusan |
-| Kurator data | Meninjau pengajuan koreksi (setujui atau tolak) dan menyunting produk |
+| Pengunjung | Melihat katalog, shelf publik, tabel pembanding dan rekomendasi |
+| Pengguna terdaftar | Ditambah mengelola shelf, memberi rekomendasi dan suara, mengajukan koreksi, mengatur preferensi, dan mencatat keputusan |
+| Kurator | Meninjau koreksi data (setujui atau tolak) dan menyunting produk |
 
-## Alur Integrasi Data
+## Alur data
 
-Semua data tetap tersimpan di situs web Django di PWS. Aplikasi ini tidak menyimpan data statis.
+1. Setiap app Django punya `serializers.py`, `api_views.py` dan `api_urls.py`. Semua endpoint ada di bawah `/api/v1/` di PWS.
+2. Aplikasi memakai `CookieRequest` dari [`pbp_django_auth`](https://pub.dev/packages/pbp_django_auth), yang dibagikan ke semua halaman lewat `Provider`.
+3. Saat masuk, aplikasi mengirim email dan password ke `/api/v1/auth/login/`. Django memeriksanya dengan form yang sama dengan situs web, termasuk batas percobaan gagal, lalu membuat sesi. `CookieRequest` menyimpan cookie sesi untuk permintaan berikutnya.
+4. Halaman membaca data dengan `request.get` dan menulis (POST, PUT, PATCH, DELETE) dengan `sendJson` dari `lib/api.dart`, yang menyertakan token CSRF. Semua panggilan asinkron.
+5. JSON balasan diubah menjadi model Dart di `lib/models/`, lalu ditampilkan.
 
-1. Setiap modul di situs web punya `serializers.py`, `api_views.py` dan `api_urls.py` (Django REST Framework). Semua endpoint ada di bawah `/api/v1/`.
-2. Aplikasi memakai `CookieRequest` dari paket [`pbp_django_auth`](https://pub.dev/packages/pbp_django_auth), yang dibagikan ke semua halaman lewat `Provider`.
-3. Saat masuk, aplikasi mengirim email dan password ke `/api/v1/auth/login/`. Django memeriksa akun dengan form yang sama dengan situs web (termasuk batas percobaan gagal), lalu membuat sesi. `CookieRequest` menyimpan cookie sesi dan mengirimkannya di setiap permintaan berikutnya.
-4. Halaman modul memanggil endpoint secara asinkron (`request.get` dan `request.post`), mengubah JSON balasan menjadi model Dart, lalu menampilkannya.
-5. Perubahan dari aplikasi langsung tersimpan di basis data PWS, jadi situs web dan aplikasi selalu menampilkan data yang sama.
-
-## Menjalankan Aplikasi
+## Menjalankan
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Secara bawaan aplikasi memanggil situs web di PWS. Untuk server Django lokal dari emulator Android:
+Aplikasi memanggil PWS secara bawaan. Untuk server Django lokal dari emulator Android:
 
 ```bash
-flutter run --dart-define=BASE_URL=http://10.0.2.2:8000
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
-## Alur Kerja Git
+Untuk Chrome dengan server Django lokal (`python manage.py runserver` di repo web):
+
+```bash
+flutter run -d chrome --web-hostname localhost --web-port 8080 --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Port 8080 dan hostname `localhost` wajib, karena server lokal hanya menerima permintaan browser dari `http://localhost:8080`. Argumen `--dart-define` harus bernama `API_BASE_URL`; nama lain diabaikan dan aplikasi memanggil PWS.
+
+Aplikasi dibuka di halaman Shelf sampai halaman Beranda (Figma 02, modul Katalog) dibuat.
+
+Tes unit dan widget: `flutter test`. Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di Chrome terhadap server Django lokal di port 8001: masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `chromedriver --port=4444`, lalu:
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d web-server --web-port 8080 --browser-name=chrome --headless --dart-define=API_BASE_URL=http://localhost:8001
+```
+
+## APK
+
+```bash
+flutter build apk --release
+```
+
+Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan tes dan membangun APK dari `bitrise.yml` setiap ada push ke `main`. APK dari build itu kami unggah ke GitHub Releases.
+
+## Alur Git
 
 - `main`: versi stabil, sumber APK.
 - `dev`: tempat semua modul digabung lewat pull request.
-- Branch per modul: `product_catalog`, `shelves`, `recommendations`, `data_correction`, `preferences`. Buat dari `main`, lalu buka pull request ke `dev`.
-- Setiap anggota hanya mengubah `lib/screens/<modul>/` dan `lib/models/<modul>.dart` miliknya. `main.dart`, `config.dart` dan `widgets/left_drawer.dart` dipegang Ahmad Rizki Daffaa.
+- Branch per modul (`product_catalog`, `shelves`, `recommendations`, `data_correction`, `preferences`) dibuat dari `main`, lalu pull request ke `dev`.
+- Tiap anggota hanya mengubah `lib/screens/<modul>/` dan `lib/models/<modul>.dart` miliknya. `main.dart`, `config.dart` dan `widgets/left_drawer.dart` dipegang Ahmad Rizki Daffaa.

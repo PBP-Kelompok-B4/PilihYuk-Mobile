@@ -187,7 +187,7 @@ void main() {
     await pumpHome(tester, HomeSession(shelves: [], products: catalogPage));
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.widgetWithText(ListTile, 'Katalog Produk'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Katalog'), findsOneWidget);
   });
 
   testWidgets('the app opens on Beranda', (tester) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:pilihyuk_mobile/config.dart';
+import 'package:pilihyuk_mobile/screens/account_page.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/data_correction_page.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart'
     show showToast;
@@ -219,7 +220,7 @@ class _LeftDrawerState extends State<LeftDrawer> {
                         ? null
                         : () => _open(
                             request.loggedIn
-                                ? _AccountPage(name: name)
+                                ? const AccountPage()
                                 : const LoginPage(),
                           ),
                   ),
@@ -329,21 +330,4 @@ class _AccountSummary extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AccountPage extends StatelessWidget {
-  const _AccountPage({this.name});
-  final String? name;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Akun')),
-    drawer: const LeftDrawer(),
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: _AccountSummary(name: name),
-      ),
-    ),
-  );
 }

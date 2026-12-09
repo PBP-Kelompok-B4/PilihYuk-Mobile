@@ -10,7 +10,8 @@ import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 
 class ShelvesPage extends StatelessWidget {
-  const ShelvesPage({super.key});
+  const ShelvesPage({super.key, this.initialTab = 0});
+  final int initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +25,7 @@ class ShelvesPage extends StatelessWidget {
     }
     return DefaultTabController(
       length: 2,
+      initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Shelf'),

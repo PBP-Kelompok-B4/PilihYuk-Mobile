@@ -82,7 +82,7 @@ Port 8080 dan hostname `localhost` wajib, karena server lokal hanya menerima per
 
 Aplikasi dibuka di halaman Shelf sampai halaman Beranda (Figma 02, modul Katalog) dibuat.
 
-Tes unit dan widget: `flutter test` (199 tes). Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di emulator Android terhadap server Django lokal: membuka Shelf dari drawer, masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `python manage.py runserver` di repo web, nyalakan emulator, lalu:
+Tes unit dan widget: `flutter test` (200 tes). Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di emulator Android terhadap server Django lokal: membuka Shelf dari drawer, masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `python manage.py runserver` di repo web, nyalakan emulator, lalu:
 
 ```bash
 flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000
@@ -122,6 +122,13 @@ Secara keseluruhan AI sangat membantu untuk transport HTTP, penanganan galat, te
 
 ### Ahmad Rizki Daffaa
 
+Saya memakai Claude Code (model Claude Sonnet 5.5) untuk membantu menulis dan mengubah kode Flutter dan Django, menjalankan tes dan perintah, membaca frame Figma lewat Figma MCP, dan merapikan dokumen. Cakupannya modul Shelf di aplikasi (daftar publik dan Shelf Saya, form, detail, tabel pembanding, pemilih produk), API auth dan profil di Django (`login/`, `register/`, `logout/`, `me/`, `password-reset/`, `profile/`, `password/`), halaman Akun, drawer, tata letak auth bersama, toast dan sheet, font Inter lewat `google_fonts`, perbaikan hasil audit terhadap Figma, build APK lokal dan rilis GitHub, serta README dan berkas handoff.
+
+Sebelum AI mengubah kode, saya memberinya konteks tertulis: PRD, handoff, timeline, dan aturan kerja saya. Aturan itu melarang AI menambahkan baris Co-Authored-By, mendorong ke `main`, menggabungkan PR, atau memicu build Bitrise tanpa saya minta. Saya memintanya menunjukkan rencana dan temuan audit lebih dulu sebelum menulis, dan batas kepemilikan berkas tiap anggota saya tetapkan sendiri. Setiap perubahan di berkas anggota lain saya minta secara eksplisit, misalnya urutan bawaan rekomendasi, judul Antrean Data, dan navbar Beranda, dan pemiliknya perlu diberi tahu. Tes widget, `flutter analyze`, dan tes Django dijalankan sebelum commit.
+
+Beberapa hasil AI salah atau kurang, dan saya yang menemukannya. Halaman Akun pertama kali hanya berisi kotak nama, padahal situs punya halaman profil lengkap. AI baru membuat ubah data, ganti password, tautan aktivitas, dan logout setelah saya menegur bahwa semua fitur situs harus ada di aplikasi, dan API profilnya baru ada setelah itu. Drawer menampilkan nama palsu "Pengguna" untuk akun tanpa nama tampilan. Halaman Daftar tidak punya drawer, dan "Masuk" dari Daftar memanggil `pop` pada satu-satunya halaman sehingga layar menjadi hitam. AI menulis versi aplikasi sebagai `1.0.0+1`, dan menyatakan rilis belum ada padahal APK sudah saya letakkan di folder, jadi hasilnya harus saya periksa lewat metadata berkas. Beberapa butir juga sempat salah dilabeli "dilewati karena backend". Semuanya diperbaiki setelah saya tunjukkan.
+
+Tampilan paling banyak butuh arahan manual, terutama posisi ikon burger, ikon tutup yang berlebih, dan kecocokan dengan Figma. Saya menguji APK di ponsel sendiri. AI tidak bisa menjalankan aplikasi di perangkat sungguhan, dan uji emulator hanya dipakai bila saya minta. Build rilis dibuat di komputer saya dengan kunci debug, sehingga ponsel yang memakai APK dari Bitrise mungkin perlu uninstall dulu. Secara keseluruhan AI mempercepat pekerjaan berulang dan penulisan tes, tetapi hasilnya saya periksa sendiri sebelum dirilis.
 
 ### Rafael Arlen Wijanarko
 

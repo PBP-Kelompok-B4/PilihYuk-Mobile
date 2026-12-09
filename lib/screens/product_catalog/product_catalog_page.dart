@@ -11,11 +11,16 @@ import '../login.dart';
 
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/product_catalog.dart';
+import 'package:pilihyuk_mobile/models/shelves.dart';
 import 'package:pilihyuk_mobile/screens/product_catalog/catalog_api.dart';
+import 'package:pilihyuk_mobile/screens/shelves/shelf_detail_page.dart';
+import 'package:pilihyuk_mobile/screens/shelves/shelves_page.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
+part 'beranda_page.dart';
 part 'catalog_actions.dart';
 
 const _ink = Color(0xFF16201A);
@@ -33,8 +38,8 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
   bool _started = false,
       _loading = true,
       _loadingMore = false,
-      _error = false,
       _moreError = false;
+  String? _error;
   int _generation = 0, _page = 0, _count = 0, _pageSize = 12;
   String _query = '';
   Map<String, String> _filters = {};
@@ -60,7 +65,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
         _moreError = false;
       } else {
         _loading = true;
-        _error = false;
+        _error = null;
         _loadingMore = false;
         _moreError = false;
       }
@@ -84,7 +89,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
         _loading = false;
         _loadingMore = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted || generation != _generation) return;
       setState(() {
         _loading = false;
@@ -92,7 +97,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
         if (more) {
           _moreError = true;
         } else {
-          _error = true;
+          _error = catalogErrorText(e);
         }
       });
     }
@@ -105,7 +110,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
     setState(() {
       _loading = true;
       _loadingMore = false;
-      _error = false;
+      _error = null;
     });
     _debounce = Timer(const Duration(milliseconds: 400), () {
       _query = value.trim();
@@ -127,7 +132,16 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
       return;
     }
     if (!mounted) return;
-    final selected = Map<String, String>.from(_filters);
+    // Server options may repeat or go stale; a dropdown whose value is
+    // missing from (or duplicated in) its items throws, so sanitise both.
+    final choices = {
+      for (final key in options.keys) key: uniqueChoices(options[key]!),
+    };
+    final selected = Map<String, String>.from(_filters)
+      ..removeWhere(
+        (key, value) =>
+            choices.containsKey(key) && !choices[key]!.contains(value),
+      );
     final applied = await showModalBottomSheet<Map<String, String>>(
       context: context,
       isScrollControlled: true,
@@ -150,7 +164,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                     'nutrition_grade',
                   ])
                     DropdownButtonFormField<String>(
-                      initialValue: selected[key],
+                      initialValue: selected[key] ?? '',
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: {
@@ -162,7 +176,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                       ),
                       items: [
                         const DropdownMenuItem(value: '', child: Text('Semua')),
-                        for (final value in options[key]!)
+                        for (final value in choices[key] ?? const <String>[])
                           DropdownMenuItem(value: value, child: Text(value)),
                       ],
                       onChanged: (value) => update(() {
@@ -229,7 +243,8 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
               tooltip: action,
               icon: Icon(action == 'Tambah produk' ? Icons.add : Icons.history),
               onPressed: () async {
-                final page = !context.read<CookieRequest>().loggedIn
+                final login = !context.read<CookieRequest>().loggedIn;
+                final page = login
                     ? const LoginPage()
                     : action == 'Tambah produk'
                     ? const _Editor(lookup: true)
@@ -238,7 +253,8 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                   context,
                   MaterialPageRoute(builder: (_) => page),
                 );
-                if (mounted) _load();
+                // Viewing history changes nothing; keep the list and scroll.
+                if (mounted && (login || action == 'Tambah produk')) _load();
               },
             ),
         ],
@@ -332,10 +348,10 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
             const SizedBox(height: 24),
             if (_loading)
               const _CatalogSkeleton()
-            else if (_error)
+            else if (_error case final error?)
               _MessageCard(
                 title: 'Data produk gagal dimuat.',
-                message: 'Periksa koneksi lalu coba lagi.',
+                message: error,
                 button: 'Coba lagi',
                 onPressed: () => _load(),
               )
@@ -359,15 +375,34 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
               for (final product in _products) ...[
                 _ProductCard(
                   product: product,
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => _ProductDetailPage(id: product.id),
+                  // Apply edits and deletions in place instead of reloading,
+                  // so pagination and scroll position survive the detail.
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => _ProductDetailPage(
+                        id: product.id,
+                        onChanged: (updated) {
+                          if (!mounted) return;
+                          setState(() {
+                            if (updated == null) {
+                              final before = _products.length;
+                              _products = [
+                                for (final p in _products)
+                                  if (p.id != product.id) p,
+                              ];
+                              _count -= before - _products.length;
+                            } else {
+                              _products = [
+                                for (final p in _products)
+                                  p.id == updated.id ? updated : p,
+                              ];
+                            }
+                          });
+                        },
                       ),
-                    );
-                    if (mounted) _load();
-                  },
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 24),
               ],
@@ -720,8 +755,11 @@ class _SkeletonBar extends StatelessWidget {
 }
 
 class _ProductDetailPage extends StatefulWidget {
-  const _ProductDetailPage({required this.id});
+  const _ProductDetailPage({required this.id, this.onChanged});
   final int id;
+
+  /// Reports an edit (the new product) or a deletion (null) to the list.
+  final void Function(CatalogProduct? updated)? onChanged;
   @override
   State<_ProductDetailPage> createState() => _ProductDetailPageState();
 }
@@ -752,14 +790,26 @@ class _ProductDetailPageState extends State<_ProductDetailPage> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError || !snapshot.hasData) {
+          final error = snapshot.error;
+          final login = error is CatalogFailure && error.needsLogin;
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
               _MessageCard(
                 title: 'Detail produk gagal dimuat.',
-                message: 'Periksa koneksi lalu coba lagi.',
-                button: 'Coba lagi',
-                onPressed: () => setState(_fetch),
+                message: error == null
+                    ? 'Respons server tidak valid. Coba lagi.'
+                    : catalogErrorText(error),
+                button: login ? 'Masuk' : 'Coba lagi',
+                onPressed: () async {
+                  if (login) {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginPage()),
+                    );
+                  }
+                  if (mounted) setState(_fetch);
+                },
               ),
             ],
           );
@@ -776,7 +826,11 @@ class _ProductDetailPageState extends State<_ProductDetailPage> {
                     MaterialPageRoute(builder: (_) => _Editor(product: p)),
                   );
                   if (mounted && updated != null) {
-                    setState(() => _product = Future.value(updated));
+                    // Block body: an arrow would return the Future to setState.
+                    setState(() {
+                      _product = Future.value(updated);
+                    });
+                    widget.onChanged?.call(updated);
                   }
                 },
                 child: const Text('Sunting produk'),
@@ -791,6 +845,7 @@ class _ProductDetailPageState extends State<_ProductDetailPage> {
                       ),
                     ).then((removed) {
                       if (context.mounted && removed == true) {
+                        widget.onChanged?.call(null);
                         Navigator.pop(context);
                       }
                     }),
@@ -884,8 +939,10 @@ class _ProductDetailPageState extends State<_ProductDetailPage> {
               ),
             if (p.value('source') == 'manual')
               const Text('Sumber: Kontribusi manual'),
-            if (p.fields['added_by'] is int)
-              Text('Kontributor #${p.fields['added_by']}'),
+            // The API exposes only a raw user id; never show it. Owners
+            // (who may delete) see that the contribution is theirs.
+            if (p.value('source') == 'manual' && p.canDelete)
+              const Text('Kontribusi Anda'),
             if (p.value('source') == 'off' && p.value('off_url').isNotEmpty)
               TextButton(
                 onPressed: () async {
@@ -914,10 +971,10 @@ class _ProductDetailPageState extends State<_ProductDetailPage> {
               ('Kemasan', 'packaging_tags'),
               ('Label', 'labels_tags'),
             ])
-              if (p.fields[key] is List && (p.fields[key] as List).isNotEmpty)
+              if (p.tagLabels(key) case final tags when tags.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text('$label: ${(p.fields[key] as List).join(', ')}'),
+                  child: Text('$label: ${tags.join(', ')}'),
                 ),
             if (p.category.isNotEmpty) ...[
               const SizedBox(height: 20),

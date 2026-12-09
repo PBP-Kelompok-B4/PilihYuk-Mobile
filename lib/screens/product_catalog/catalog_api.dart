@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:pilihyuk_mobile/config.dart';
@@ -71,31 +73,74 @@ class CatalogApi {
       throw const FormatException('Token sesi gagal dimuat.');
     }
     final write = buildCatalogWrite(request, root, path, fields, token);
-    final reply = await (debugSender ?? sendCatalogWrite)(
-      request,
-      write,
-    ).timeout(const Duration(seconds: 45));
-    final data = checked(reply.data);
+    final CatalogReply reply;
+    try {
+      reply = await (debugSender ?? sendCatalogWrite)(
+        request,
+        write,
+      ).timeout(const Duration(seconds: 45));
+    } on TimeoutException {
+      // The server may still have applied the write: never retry it blindly.
+      throw CatalogFailure(
+        'Waktu tunggu habis. Perubahan mungkin sudah tersimpan; '
+        'periksa katalog sebelum mencoba lagi.',
+        id: 'write_timeout',
+      );
+    }
+    // An HTML or empty error page (proxy, crash) still has a useful status.
+    if (reply.status case final status? when status >= 400) {
+      if (reply.data is! Map) {
+        throw CatalogFailure(_statusMessage(status), status: status);
+      }
+    }
+    final data = checked(reply.data, status: reply.status);
     if (reply.status case final status? when status < 200 || status > 299) {
-      throw CatalogFailure('Permintaan gagal (HTTP $status).');
+      throw CatalogFailure(_statusMessage(status), status: status);
     }
     return data;
   }
 
-  Map<String, dynamic> checked(dynamic data) {
+  /// Maps the catalog's JSON error conventions to [CatalogFailure]. [status]
+  /// is only known for native writes; reads and Web writes pass null.
+  Map<String, dynamic> checked(dynamic data, {int? status}) {
     if (data is! Map<String, dynamic>) {
       throw const FormatException('Respons tidak valid.');
     }
+    // Domain views: {"error": {"id", "message"}, "fields"?}.
     if (data['error'] case final Map error) {
       final fields = data['fields'] as Map? ?? {};
       final lines = [
         for (final e in fields.entries)
-          for (final item in e.value as List) '${e.key}: ${item['message']}',
+          if (e.value is List)
+            for (final item in e.value as List)
+              '${e.key}: ${item is Map ? item['message'] : item}',
       ];
-      throw CatalogFailure([error['message'], ...lines].join('\n'));
+      throw CatalogFailure(
+        [error['message'] ?? _statusMessage(status), ...lines].join('\n'),
+        id: error['id'] is String ? error['id'] as String : null,
+        status: status,
+      );
     }
-    if (data['detail'] != null) {
-      throw CatalogFailure('Akses ditolak. Silakan masuk kembali.');
+    // DRF replies: {"detail": "..."}, mostly CSRF rejections.
+    if (data['detail'] case final detail?) {
+      final text = detail.toString();
+      if (text.startsWith('CSRF Failed')) {
+        throw CatalogFailure(
+          'Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi.',
+          id: 'csrf_failed',
+          status: status,
+        );
+      }
+      final login = status == 401 || text.contains('credentials');
+      throw CatalogFailure(
+        login
+            ? 'Silakan masuk terlebih dahulu.'
+            : status == null
+            ? 'Permintaan ditolak server.'
+            : _statusMessage(status),
+        id: login ? 'authentication_required' : null,
+        status: status,
+      );
     }
     return data;
   }
@@ -112,7 +157,7 @@ class CatalogApi {
       'page': '$page',
       ...filters,
     });
-    return CatalogPage.fromJson(json);
+    return CatalogPage.fromJson(checked(json));
   }
 
   Future<Map<String, List<String>>> filters() async {
@@ -126,16 +171,42 @@ class CatalogApi {
 
   Future<CatalogProduct> detail(int id) async {
     final json = await _get('/api/v1/products/$id/', {});
-    if (json is! Map || json['error'] != null) {
-      throw const FormatException('Invalid product detail');
-    }
-    return CatalogProduct.fromJson(Map<String, dynamic>.from(json));
+    return CatalogProduct.fromJson(checked(json));
   }
 }
 
+String _statusMessage(int? status) => switch (status) {
+  401 => 'Silakan masuk terlebih dahulu.',
+  403 => 'Anda tidak memiliki izin untuk tindakan ini.',
+  404 => 'Produk tidak ditemukan.',
+  409 => 'Produk tidak dapat diubah karena konflik data.',
+  422 => 'Data tidak dapat diproses.',
+  429 => 'Terlalu banyak permintaan. Coba lagi nanti.',
+  final s? when s >= 500 => 'Server sedang bermasalah. Coba lagi nanti.',
+  final s? => 'Permintaan gagal (HTTP $s).',
+  null => 'Permintaan gagal.',
+};
+
 class CatalogFailure implements Exception {
-  CatalogFailure(this.message);
+  CatalogFailure(this.message, {this.id, this.status});
   final String message;
+
+  /// The server's error id (`authentication_required`, `product_in_use`, ...).
+  final String? id;
+
+  /// HTTP status when the transport exposes it (native writes only).
+  final int? status;
+
+  bool get needsLogin => id == 'authentication_required' || status == 401;
   @override
   String toString() => message;
 }
+
+/// One user-facing message for any catalog failure: server errors keep their
+/// own text, everything else is classified without inventing a status.
+String catalogErrorText(Object error) => switch (error) {
+  CatalogFailure(:final message) => message,
+  TimeoutException() => 'Server tidak merespons. Coba lagi.',
+  FormatException() => 'Respons server tidak valid. Coba lagi.',
+  _ => 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.',
+};

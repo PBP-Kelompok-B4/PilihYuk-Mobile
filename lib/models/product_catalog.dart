@@ -40,6 +40,25 @@ class CatalogProduct {
   bool get canDelete => fields['can_delete'] == true;
   bool get halalLabeled => fields['halal_labeled'] == true;
 
+  /// Display labels for a tag list (allergens, packaging_tags, labels_tags).
+  /// The raw tags stay in [fields] for editing.
+  List<String> tagLabels(String key) {
+    final raw = fields[key];
+    if (raw is! List) return const [];
+    final names = key == 'allergens'
+        ? _allergenNames
+        : key == 'packaging_tags'
+        ? _packagingNames
+        : _labelNames;
+    final labels = <String>[];
+    for (final tag in raw) {
+      if (tag is! String) continue;
+      final label = readableTag(tag, names);
+      if (label.isNotEmpty && !labels.contains(label)) labels.add(label);
+    }
+    return labels;
+  }
+
   factory CatalogProduct.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     if (id is! int || json['product_name'] is! String) {
@@ -67,6 +86,81 @@ class CatalogProduct {
     );
   }
 }
+
+/// Turns an Open Food Facts tag such as `en:sesame-seeds` or `fr:pot-plastique`
+/// into a readable label. Known slugs are translated; free text after the
+/// language prefix (`en:Ekstrak Malt`) is kept; `none` is dropped.
+/// Dropdown-safe options: trimmed, non-empty and without duplicates.
+List<String> uniqueChoices(Iterable<String> raw) => [
+  ...{
+    for (final value in raw)
+      if (value.trim().isNotEmpty) value.trim(),
+  },
+];
+
+String readableTag(String tag, [Map<String, String> names = const {}]) {
+  final text = tag.trim().replaceFirst(RegExp(r'^[a-z]{2,3}:'), '').trim();
+  final slug = text.toLowerCase();
+  if (slug.isEmpty || slug == 'none') return '';
+  if (names[slug] case final name?) return name;
+  if (text != slug) return text;
+  final words = slug.replaceAll(RegExp(r'[-_]+'), ' ').trim();
+  return words.isEmpty ? '' : words[0].toUpperCase() + words.substring(1);
+}
+
+const _allergenNames = {
+  'milk': 'Susu',
+  'gluten': 'Gluten',
+  'soybeans': 'Kedelai',
+  'eggs': 'Telur',
+  'nuts': 'Kacang pohon',
+  'peanuts': 'Kacang tanah',
+  'sesame-seeds': 'Wijen',
+  'fish': 'Ikan',
+  'crustaceans': 'Krustasea',
+  'molluscs': 'Moluska',
+  'celery': 'Seledri',
+  'mustard': 'Mustard',
+  'lupin': 'Lupin',
+  'sulphur-dioxide-and-sulphites': 'Sulfit',
+  'lait': 'Susu',
+};
+
+const _packagingNames = {
+  'plastic': 'Plastik',
+  'cardboard': 'Karton',
+  'paper': 'Kertas',
+  'paper-or-cardboard': 'Kertas atau karton',
+  'glass': 'Kaca',
+  'metal': 'Logam',
+  'aluminium': 'Aluminium',
+  'can': 'Kaleng',
+  'bottle': 'Botol',
+  'brick': 'Kemasan karton (brick)',
+  'box': 'Kotak',
+  'bag': 'Kantong',
+  'sachet': 'Sachet',
+  'container': 'Wadah',
+  'fresh': 'Segar',
+  'pet-polyethylene-terephthalate': 'PET',
+  'film-plastique': 'Plastik film',
+  'pot-plastique': 'Pot plastik',
+  'materiau-composite': 'Bahan komposit',
+};
+
+const _labelNames = {
+  'halal': 'Halal',
+  'vegetarian': 'Vegetarian',
+  'vegan': 'Vegan',
+  'no-preservatives': 'Tanpa pengawet',
+  'no-gluten': 'Bebas gluten',
+  'sni': 'SNI',
+  'bpom-ri': 'BPOM RI',
+  'green-dot': 'Green Dot',
+  'fsc': 'FSC',
+  'fsc-mix': 'FSC Mix',
+  'made-in-france': 'Buatan Prancis',
+};
 
 class CatalogPage {
   const CatalogPage({

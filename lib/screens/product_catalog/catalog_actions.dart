@@ -30,11 +30,24 @@ const _labels = {
   'sodium_100g': 'Natrium (g)',
 };
 
+List<String> _gradeChoices(String field) => [
+  'unknown',
+  'not-applicable',
+  if (field == 'environmental_grade') 'a-plus',
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  if (field == 'environmental_grade') 'f',
+];
+
 class _EditorState extends State<_Editor> {
   final key = GlobalKey<FormState>();
   final values = <String, String>{};
   bool busy = false;
   String error = '';
+  bool needsLogin = false;
   late final barcode = TextEditingController();
   @override
   void dispose() {
@@ -53,6 +66,7 @@ class _EditorState extends State<_Editor> {
           : value?.toString() ?? '';
     }
     for (final field in ['environmental_grade', 'nutrition_grade']) {
+      // Keep the stored grade as is; the dropdown adds it if unsupported.
       values[field] = fields[field]?.toString() ?? 'unknown';
     }
     values['halal_labeled'] = fields['halal_labeled'] == true
@@ -92,6 +106,7 @@ class _EditorState extends State<_Editor> {
     setState(() {
       busy = true;
       error = '';
+      needsLogin = false;
     });
     try {
       final api = CatalogApi(context.read<CookieRequest>());
@@ -145,11 +160,10 @@ class _EditorState extends State<_Editor> {
       }
     } catch (e) {
       if (mounted) {
-        setState(
-          () => error = e is CatalogFailure
-              ? e.message
-              : 'Permintaan gagal. Periksa koneksi dan sesi masuk Anda.',
-        );
+        setState(() {
+          error = catalogErrorText(e);
+          needsLogin = e is CatalogFailure && e.needsLogin;
+        });
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -244,18 +258,17 @@ class _EditorState extends State<_Editor> {
                       : 'Green-Score',
                 ),
                 items: [
-                  for (final g in [
-                    'unknown',
-                    'not-applicable',
-                    if (field == 'environmental_grade') 'a-plus',
-                    'a',
-                    'b',
-                    'c',
-                    'd',
-                    'e',
-                    if (field == 'environmental_grade') 'f',
-                  ])
+                  for (final g in _gradeChoices(field))
                     DropdownMenuItem(value: g, child: Text(_grade(g))),
+                  // A stored grade outside the list stays selectable, so
+                  // saving another field never overwrites it.
+                  if (widget.product?.fields[field]?.toString()
+                      case final stored?
+                      when !_gradeChoices(field).contains(stored))
+                    DropdownMenuItem(
+                      value: stored,
+                      child: Text('${_grade(stored)} (nilai tersimpan)'),
+                    ),
                 ],
                 onChanged: (g) => values[field] = g!,
               ),
@@ -267,6 +280,14 @@ class _EditorState extends State<_Editor> {
             ),
           ],
           if (error.isNotEmpty) Text(error),
+          if (needsLogin)
+            TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+              ),
+              child: const Text('Masuk'),
+            ),
           FilledButton(
             onPressed: busy ? null : submit,
             child: Text(
@@ -353,7 +374,7 @@ class _HistoryState extends State<_History> {
             child: TextButton(
               onPressed: () => load(page),
               child: Text(
-                '${s.error is CatalogFailure ? s.error : "Riwayat gagal dimuat."} Coba lagi',
+                '${s.error == null ? "Riwayat gagal dimuat." : catalogErrorText(s.error!)} Coba lagi',
               ),
             ),
           );

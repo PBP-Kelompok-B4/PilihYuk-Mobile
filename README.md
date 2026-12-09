@@ -68,13 +68,13 @@ flutter run
 Aplikasi memanggil PWS secara bawaan. Untuk server Django lokal dari emulator Android:
 
 ```bash
-flutter run --dart-define=BASE_URL=http://10.0.2.2:8000
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
 Tes unit dan widget: `flutter test`. Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di Chrome terhadap server Django lokal di port 8001: masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `chromedriver --port=4444`, lalu:
 
 ```bash
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d web-server --web-port 8080 --browser-name=chrome --headless --dart-define=BASE_URL=http://localhost:8001
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d web-server --web-port 8080 --browser-name=chrome --headless --dart-define=API_BASE_URL=http://localhost:8001
 ```
 
 ## APK

@@ -100,7 +100,12 @@ class _BerandaPageState extends State<BerandaPage> {
   void _openShelves() => Navigator.push(
     context,
     MaterialPageRoute(builder: (_) => const ShelvesPage()),
-  );
+  ).then((_) => _refreshAfterReturn());
+
+  /// Saves and logins on the pages above change what Beranda shows.
+  void _refreshAfterReturn() {
+    if (mounted) _reload();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -230,7 +235,7 @@ class _BerandaPageState extends State<BerandaPage> {
             MaterialPageRoute(
               builder: (_) => ShelfDetailPage(shelfId: detail.shelf.id),
             ),
-          ),
+          ).then((_) => _refreshAfterReturn()),
         ),
       ];
     }

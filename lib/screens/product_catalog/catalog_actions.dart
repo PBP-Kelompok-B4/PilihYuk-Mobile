@@ -321,7 +321,12 @@ class _ScannerState extends State<_Scanner> {
       errorBuilder: (ctx, e) => Center(
         child: TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Kamera tidak tersedia. Masukkan barcode manual.'),
+          child: Text(
+            e.errorCode == MobileScannerErrorCode.permissionDenied
+                ? 'Akses kamera ditolak. Izinkan kamera untuk PilihYuk di pengaturan, atau masukkan barcode manual.'
+                : 'Kamera tidak tersedia. Masukkan barcode manual.',
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
       onDetect: (capture) {

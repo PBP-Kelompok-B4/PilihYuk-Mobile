@@ -7,7 +7,8 @@ Aplikasi Flutter untuk Proyek Akhir Semester Pemrograman Berbasis Platform (CSGE
 - Situs web (PWS): https://ahmad-rizki53-pilihyuk.pws.cs.ui.ac.id/
 - Repositori situs web: https://github.com/PBP-Kelompok-B4/PilihYuk
 - Desain Figma (halaman Wireframe Mobile): https://www.figma.com/design/6CwhelVNc1lJ9XWB4OnYlc/Wireframe?m=auto&t=CVl65mv1cAQ71x4E-6
-- APK: [v1.0.1, rilis terbaru](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/latest) (semua rilis ada di https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases)
+- Video promosi (situs web dan aplikasi mobile): https://drive.google.com/file/d/16_UGPnkcrFdcG_KN7Bufe8031UHLZgWn/view
+- APK: [rilis terbaru](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/latest) (semua rilis ada di https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases)
 
 ## Anggota
 

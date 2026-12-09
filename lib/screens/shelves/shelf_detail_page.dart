@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
+import 'package:pilihyuk_mobile/screens/data_correction/correction_widgets.dart' show showConfirmSheet;
 import 'package:pilihyuk_mobile/screens/data_correction/data_correction_page.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/module_navigation.dart';
 import 'package:pilihyuk_mobile/screens/product_catalog/product_catalog_page.dart' show ProductDetailPage;
@@ -56,49 +59,44 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
   void _toggleCompare(ShelfDetail detail, int id) {
     final next = [...detail.compared];
     if (!next.remove(id)) {
-      if (next.length >= maxCompared) return _snack('Maksimal $maxCompared produk dibandingkan.');
+      if (next.length >= maxCompared) return _snack('Maksimal $maxCompared produk dibandingkan.', success: false);
       next.add(id);
     }
-    if (next.isEmpty) return _snack('Pilih minimal 1 produk untuk dibandingkan.');
+    if (next.isEmpty) return _snack('Pilih minimal 1 produk untuk dibandingkan.', success: false);
     _chosen = next;
     _reload();
   }
 
-  void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _snack(String text, {bool success = true}) => showToast(context, text, success: success);
 
   Future<void> _write(String method, String url, String done, [Object? body]) async {
     try {
       final r = await sendJson(context.read<CookieRequest>(), method, url, body);
       if (!mounted) return;
-      if (r.status >= 300) return _snack(apiError(r.data));
+      if (r.status >= 300) return _snack(apiError(r.data), success: false);
       _snack(done);
       _reload();
     } on Exception {
-      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.', success: false);
     }
   }
 
   Future<void> _delete(Shelf shelf) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus shelf?'),
-        content: Text('Shelf "${shelf.name}" dan daftar produknya akan dihapus.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
-        ],
-      ),
+    final ok = await showConfirmSheet(
+      context,
+      title: 'Hapus shelf?',
+      message: 'Shelf "${shelf.name}" dan daftar produknya akan dihapus.',
+      confirmLabel: 'Hapus Shelf',
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     try {
       final r = await sendJson(context.read<CookieRequest>(), 'DELETE', _url);
       if (!mounted) return;
-      if (r.status != 204) return _snack(apiError(r.data));
+      if (r.status != 204) return _snack(apiError(r.data), success: false);
       _snack('Shelf "${shelf.name}" dihapus.');
       Navigator.pop(context, true);
     } on Exception {
-      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.', success: false);
     }
   }
 
@@ -106,11 +104,11 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
     try {
       final r = await sendJson(context.read<CookieRequest>(), 'POST', '${_url}duplicate/');
       if (!mounted) return;
-      if (r.status != 201) return _snack(apiError(r.data));
+      if (r.status != 201) return _snack(apiError(r.data), success: false);
       _snack('Salinan dibuat di Shelf Saya sebagai shelf privat.');
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ShelfDetailPage(shelfId: r.data['id'])));
     } on Exception {
-      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.', success: false);
     }
   }
 
@@ -316,9 +314,9 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
         'compared_product_ids': detail.compared,
       });
       if (!mounted) return;
-      _snack(r.status == 201 ? '${product.name} dicatat di Riwayat Keputusan.' : apiError(r.data));
+      _snack(r.status == 201 ? '${product.name} dicatat di Riwayat Keputusan.' : apiError(r.data), success: r.status == 201);
     } on Exception {
-      if (mounted) _snack('Gagal menghubungi server. Coba lagi.');
+      if (mounted) _snack('Gagal menghubungi server. Coba lagi.', success: false);
     }
   }
 }
@@ -369,7 +367,9 @@ class ComparisonTable extends StatelessWidget {
               for (final cell in row.cells)
                 DataCell(switch (row.correctionFields(cell)) {
                   final fields? when onCorrect != null => TextButton(
-                      onPressed: () => onCorrect!(cell, fields),
+                      onPressed: () async {
+                        if (await _showUnknownSheet(context, row.label)) onCorrect!(cell, fields);
+                      },
                       child: Text('${row.display(cell)}\nBantu lengkapi', textAlign: TextAlign.center),
                     ),
                   _ when row.kind == 'nutri' && nutriColors.containsKey(cell.value) => Container(
@@ -413,4 +413,47 @@ class ComparisonTable extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<bool> _showUnknownSheet(BuildContext context, String metric) async {
+  final go = await showModalBottomSheet<bool>(
+    context: context,
+    backgroundColor: CorrectionColors.surface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(CorrectionSizes.inset),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            padding: const EdgeInsets.all(CorrectionSizes.gapMd),
+            decoration: CorrectionDecorations.field,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.info_outline, color: CorrectionColors.muted),
+              const SizedBox(width: CorrectionSizes.gapSm),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('$metric \u00b7 Tidak diketahui', style: CorrectionText.itemTitle),
+                  Text('Data $metric resmi belum tersedia untuk produk ini.', style: CorrectionText.bodyMuted),
+                ]),
+              ),
+            ]),
+          ),
+          const SizedBox(height: CorrectionSizes.gapMd),
+          const Text(
+            'Nilai yang belum tersedia tetap tampil sebagai "Tidak diketahui" agar perbandingan tetap jujur.',
+            textAlign: TextAlign.center,
+            style: CorrectionText.bodyMuted,
+          ),
+          const SizedBox(height: CorrectionSizes.gapMd),
+          FilledButton.icon(
+            style: CorrectionButtons.primary(background: CorrectionColors.soft, foreground: CorrectionColors.primary),
+            onPressed: () => Navigator.pop(context, true),
+            icon: const Icon(Icons.add),
+            label: const Text('Bantu lengkapi data'),
+          ),
+        ]),
+      ),
+    ),
+  );
+  return go == true;
 }

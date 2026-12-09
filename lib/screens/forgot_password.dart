@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/config.dart';
+import 'package:pilihyuk_mobile/screens/auth_layout.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -28,7 +31,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           .post('$baseUrl/api/v1/auth/password-reset/', {'email': _email.text.trim()});
       if (!mounted) return;
       if (response['status'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response['message'])));
+        showToast(context, response['message']);
         Navigator.pop(context);
       } else {
         setState(() => _error = ((response['errors'] ?? {})['email'] as List?)?.join(' ') ?? 'Email tidak valid.');
@@ -50,26 +53,28 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Lupa password')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text('Lupa password', style: Theme.of(context).textTheme.headlineMedium),
-            const Text('Masukkan email akunmu. Kami kirim tautan untuk membuat password baru.'),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              decoration: InputDecoration(labelText: 'Email', prefixIcon: const Icon(Icons.mail_outline), errorText: _error),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi.' : null,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _loading ? null : _submit, child: Text(_loading ? 'Mengirim...' : 'Kirim tautan')),
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Ingat passwordnya? Masuk')),
-          ],
-        ),
+      body: AuthLayout(
+        formKey: _formKey,
+        title: 'Lupa password',
+        description: 'Masukkan email akunmu. Kami kirim tautan untuk membuat password baru.',
+        children: [
+          AuthField(
+            controller: _email,
+            label: 'Email',
+            icon: Icons.mail_outline,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            serverError: _error,
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi.' : null,
+          ),
+          FilledButton(
+            style: CorrectionButtons.primary(),
+            onPressed: _loading ? null : _submit,
+            child: Text(_loading ? 'Mengirim...' : 'Kirim tautan'),
+          ),
+          const SizedBox(height: CorrectionSizes.gapMd),
+          AuthSwitch(question: 'Ingat passwordnya?', label: 'Masuk', onPressed: () => Navigator.pop(context)),
+        ],
       ),
     );
   }

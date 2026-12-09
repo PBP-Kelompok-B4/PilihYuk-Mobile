@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 
 /// Creates a shelf, or edits [shelf] when given. Pops with true once saved.
 class ShelfFormPage extends StatefulWidget {
@@ -48,8 +49,7 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
           shelf == null ? '$baseUrl/api/v1/shelves/' : '$baseUrl/api/v1/shelves/${shelf.id}/', body);
       if (!mounted) return;
       if (r.status == 200 || r.status == 201) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(shelf == null ? 'Shelf dibuat.' : 'Perubahan shelf disimpan.')));
+        showToast(context, shelf == null ? 'Shelf dibuat.' : 'Perubahan shelf disimpan.');
         Navigator.pop(context, true);
       } else {
         _showError(apiError(r.data));
@@ -62,7 +62,7 @@ class _ShelfFormPageState extends State<ShelfFormPage> {
   }
 
   void _showError(String message) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) showToast(context, message, success: false);
   }
 
   @override

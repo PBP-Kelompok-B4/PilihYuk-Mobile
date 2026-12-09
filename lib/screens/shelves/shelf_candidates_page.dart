@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 
 /// Searches the catalog and adds products to the shelf [shelfId].
 class ShelfCandidatesPage extends StatefulWidget {
@@ -27,19 +28,18 @@ class _ShelfCandidatesPageState extends State<ShelfCandidatesPage> {
   }
 
   Future<void> _add(ShelfProduct product) async {
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final r = await sendJson(context.read<CookieRequest>(), 'POST',
           '$baseUrl/api/v1/shelves/${widget.shelfId}/products/', {'product': product.id});
       if (!mounted) return;
       if (r.status == 201) {
-        messenger.showSnackBar(SnackBar(content: Text('${product.name} ditambahkan ke shelf.')));
+        showToast(context, '${product.name} ditambahkan ke shelf.');
         setState(() { _products = _fetch(); });
       } else {
-        messenger.showSnackBar(SnackBar(content: Text(apiError(r.data))));
+        showToast(context, apiError(r.data), success: false);
       }
     } on Exception {
-      messenger.showSnackBar(const SnackBar(content: Text('Gagal menghubungi server. Coba lagi.')));
+      if (mounted) showToast(context, 'Gagal menghubungi server. Coba lagi.', success: false);
     }
   }
 

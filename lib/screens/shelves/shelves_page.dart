@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/api.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/models/shelves.dart';
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 import 'package:pilihyuk_mobile/screens/shelves/shelf_detail_page.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
@@ -37,16 +38,18 @@ class ShelvesPage extends StatelessWidget {
 
 /// Saves or unsaves [shelf] in Shelf Saya, then calls [done] so the list reloads.
 Future<void> _toggleSave(BuildContext context, Shelf shelf, VoidCallback done) async {
-  final messenger = ScaffoldMessenger.of(context);
   try {
     final r = await sendJson(context.read<CookieRequest>(), shelf.saved == true ? 'DELETE' : 'PUT',
         '$baseUrl/api/v1/shelves/${shelf.id}/save/');
-    messenger.showSnackBar(SnackBar(content: Text(r.status >= 300
-        ? apiError(r.data)
-        : shelf.saved == true ? 'Shelf dihapus dari Shelf Saya.' : 'Shelf disimpan ke Shelf Saya.')));
+    if (context.mounted) {
+      showToast(context, r.status >= 300
+          ? apiError(r.data)
+          : shelf.saved == true ? 'Shelf dihapus dari Shelf Saya.' : 'Shelf disimpan ke Shelf Saya.',
+          success: r.status < 300);
+    }
     done();
   } on Exception {
-    messenger.showSnackBar(const SnackBar(content: Text('Gagal menghubungi server. Coba lagi.')));
+    if (context.mounted) showToast(context, 'Gagal menghubungi server. Coba lagi.', success: false);
   }
 }
 

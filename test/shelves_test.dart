@@ -80,6 +80,10 @@ void main() {
     await pump(loggedIn: true);
     await tester.tap(find.text('Pilih ini').last);
     await tester.tap(find.textContaining('Bantu lengkapi'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tidak diketahui'), findsWidgets);
+    await tester.tap(find.text('Bantu lengkapi data'));
+    await tester.pumpAndSettle();
     expect([chosen, corrected], [['B'], ['1 [sodium_100g]']]);
   });
 

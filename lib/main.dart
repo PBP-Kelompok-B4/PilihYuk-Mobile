@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +30,7 @@ class PilihYukApp extends StatelessWidget {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E6F4C)),
           scaffoldBackgroundColor: const Color(0xFFF7F5F0),
+          fontFamily: GoogleFonts.inter().fontFamily,
         ),
         home: const BerandaPage(),
       ),

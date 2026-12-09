@@ -46,6 +46,7 @@ class PreferencesAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
     toolbarHeight: 68,
     automaticallyImplyLeading: false,
+    automaticallyImplyActions: false,
     titleSpacing: 8,
     backgroundColor: Colors.white,
     foregroundColor: preferencesInk,

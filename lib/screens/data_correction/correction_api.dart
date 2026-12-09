@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:pilihyuk_mobile/api.dart';
@@ -14,7 +15,17 @@ Future<({int status, dynamic data})> getJson(
   String url,
 ) async {
   await request.init();
-  final response = await http.get(Uri.parse(url), headers: request.headers);
+  final client = http.Client();
+  // A browser ignores the Cookie header and sends the session only with credentials on.
+  if (kIsWeb) (client as dynamic).withCredentials = true;
+  final http.Response response;
+  try {
+    response = await client
+        .get(Uri.parse(url), headers: request.headers)
+        .timeout(const Duration(seconds: 20));
+  } finally {
+    client.close();
+  }
   return (
     status: response.statusCode,
     data: response.body.isEmpty ? null : jsonDecode(response.body),

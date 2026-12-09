@@ -380,7 +380,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => _ProductDetailPage(
+                      builder: (_) => ProductDetailPage(
                         id: product.id,
                         onChanged: (updated) {
                           if (!mounted) return;
@@ -755,17 +755,17 @@ class _SkeletonBar extends StatelessWidget {
   );
 }
 
-class _ProductDetailPage extends StatefulWidget {
-  const _ProductDetailPage({required this.id, this.onChanged});
+class ProductDetailPage extends StatefulWidget {
+  const ProductDetailPage({super.key, required this.id, this.onChanged});
   final int id;
 
   /// Reports an edit (the new product) or a deletion (null) to the list.
   final void Function(CatalogProduct? updated)? onChanged;
   @override
-  State<_ProductDetailPage> createState() => _ProductDetailPageState();
+  State<ProductDetailPage> createState() => _ProductDetailPageState();
 }
 
-class _ProductDetailPageState extends State<_ProductDetailPage> {
+class _ProductDetailPageState extends State<ProductDetailPage> {
   late Future<CatalogProduct> _product;
   bool _started = false;
   @override

@@ -155,7 +155,7 @@ class _EditorState extends State<_Editor> {
       } else {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => _ProductDetailPage(id: product.id)),
+          MaterialPageRoute(builder: (_) => ProductDetailPage(id: product.id)),
         );
       }
     } catch (e) {
@@ -404,7 +404,7 @@ class _HistoryState extends State<_History> {
                   await Navigator.push(
                     ctx,
                     MaterialPageRoute(
-                      builder: (_) => _ProductDetailPage(id: row['product_id']),
+                      builder: (_) => ProductDetailPage(id: row['product_id']),
                     ),
                   );
                   if (mounted) load(1);

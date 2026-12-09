@@ -6,13 +6,12 @@ import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
 class _Signed extends CookieRequest {
-  _Signed(this._in, [this._name]);
+  _Signed(this._in);
   final bool _in;
-  final String? _name;
   @override
   bool get loggedIn => _in;
   @override
-  Map<String, dynamic> get jsonData => {if (_name != null) 'display_name': _name};
+  Map<String, dynamic> get jsonData => {};
   @override
   Future<dynamic> get(String url) async => {'authenticated': true, 'display_name': 'Rani Ayu', 'is_staff': false};
 }

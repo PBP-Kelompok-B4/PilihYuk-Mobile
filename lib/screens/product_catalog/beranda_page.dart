@@ -270,7 +270,7 @@ class _BerandaPageState extends State<BerandaPage> {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => _ProductDetailPage(id: product.id),
+              builder: (_) => ProductDetailPage(id: product.id),
             ),
           ),
         ),

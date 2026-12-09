@@ -21,14 +21,18 @@ void main() {
     await (await SharedPreferences.getInstance()).clear();
     await app.main();
 
+    await pumpUntil(tester, find.byTooltip('Open navigation menu'));
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Shelf'));
     await pumpUntil(tester, find.text('Teh kemasan e2e'));
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Masuk'));
     await pumpUntil(tester, find.text('Email atau username'));
-    await tester.enterText(find.widgetWithText(TextField, 'Email atau username'), 'tamu@example.com');
-    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'rahasia123');
+    await tester.enterText(find.byType(TextFormField).at(0), 'tamu@example.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'rahasia123');
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await pumpUntil(tester, find.text('Shelf Saya'));
 

@@ -7,7 +7,7 @@ Aplikasi Flutter untuk Proyek Akhir Semester Pemrograman Berbasis Platform (CSGE
 - Situs web (PWS): https://ahmad-rizki53-pilihyuk.pws.cs.ui.ac.id/
 - Repositori situs web: https://github.com/PBP-Kelompok-B4/PilihYuk
 - Desain Figma (halaman Wireframe Mobile): https://www.figma.com/design/6CwhelVNc1lJ9XWB4OnYlc/Wireframe?m=auto&t=CVl65mv1cAQ71x4E-6
-- APK: https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases (versi uji: [v1.0.0-beta](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/tag/v1.0.0-beta))
+- APK: [v1.0.0](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/tag/v1.0.0) (semua rilis ada di https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases)
 
 ## Anggota
 
@@ -81,10 +81,10 @@ Port 8080 dan hostname `localhost` wajib, karena server lokal hanya menerima per
 
 Aplikasi dibuka di halaman Shelf sampai halaman Beranda (Figma 02, modul Katalog) dibuat.
 
-Tes unit dan widget: `flutter test`. Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di Chrome terhadap server Django lokal di port 8001: masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `chromedriver --port=4444`, lalu:
+Tes unit dan widget: `flutter test` (197 tes). Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di emulator Android terhadap server Django lokal: membuka Shelf dari drawer, masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `python manage.py runserver` di repo web, nyalakan emulator, lalu:
 
 ```bash
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d web-server --web-port 8080 --browser-name=chrome --headless --dart-define=API_BASE_URL=http://localhost:8001
+flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
 ## APK
@@ -93,7 +93,7 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 flutter build apk --release
 ```
 
-Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan tes dan membangun APK dari `bitrise.yml` setiap ada push ke `main`. APK dari build itu kami unggah ke GitHub Releases.
+Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan tes dan membangun APK dari `bitrise.yml`. APK dari build itu kami unggah ke GitHub Releases (rilis `v1.0.0` memakai APK dari penggabungan `dev` ke `main` pada 9 Desember 2026). Font Inter dimuat lewat paket `google_fonts`, jadi font diunduh saat aplikasi pertama kali dibuka.
 
 ## Alur Git
 

@@ -7,7 +7,7 @@ Aplikasi Flutter untuk Proyek Akhir Semester Pemrograman Berbasis Platform (CSGE
 - Situs web (PWS): https://ahmad-rizki53-pilihyuk.pws.cs.ui.ac.id/
 - Repositori situs web: https://github.com/PBP-Kelompok-B4/PilihYuk
 - Desain Figma (halaman Wireframe Mobile): https://www.figma.com/design/6CwhelVNc1lJ9XWB4OnYlc/Wireframe?m=auto&t=CVl65mv1cAQ71x4E-6
-- APK: [v1.0.0](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/tag/v1.0.0) (semua rilis ada di https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases)
+- APK: [v1.0.1, rilis terbaru](https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases/latest) (semua rilis ada di https://github.com/PBP-Kelompok-B4/PilihYuk-Mobile/releases)
 
 ## Anggota
 
@@ -38,7 +38,7 @@ Tiap anggota membuat endpoint Django REST Framework di repositori situs web dan 
 | Rekomendasi Komunitas | Rafael Arlen Wijanarko | Daftar dengan filter dan urutan, detail, usulan, suara, ubah dan hapus | `/api/v1/recommendations/` |
 | Antrean Data | Muhammad Rayyan Basalamah | Antrean kontribusi, ajukan koreksi, koreksi saya, antrean dan tinjauan kurator | `/api/v1/corrections/` |
 | Preferensi dan Keputusan | Jonathan Sebastian Sindhu | Atur preferensi, pratinjau urutan, riwayat keputusan | `/api/v1/preferences/` |
-| Akun (bersama) | Ahmad Rizki Daffaa | Masuk, daftar, keluar, drawer navigasi (menu Figma dengan inisial dan nama tampilan, tanpa email), tata letak auth bersama dan toast | `/api/v1/auth/` |
+| Akun (bersama) | Ahmad Rizki Daffaa | Masuk, daftar, keluar, halaman Akun (ubah nama dan email, ganti password, tautan aktivitas, logout), drawer navigasi (menu Figma dengan inisial dan nama tampilan, tanpa email), tata letak auth bersama dan toast | `/api/v1/auth/` (`login/`, `register/`, `logout/`, `me/`, `password-reset/`, `profile/`, `password/`) |
 
 Modul saling terhubung. Tabel pembanding mengikuti preferensi pengguna (modul 5), tombol "Pilih ini" mencatat keputusan ke riwayat (modul 5), dan sel "Tidak diketahui" membuka form koreksi (modul 4).
 
@@ -81,7 +81,7 @@ Port 8080 dan hostname `localhost` wajib, karena server lokal hanya menerima per
 
 Aplikasi dibuka di halaman Shelf sampai halaman Beranda (Figma 02, modul Katalog) dibuat.
 
-Tes unit dan widget: `flutter test` (197 tes). Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di emulator Android terhadap server Django lokal: membuka Shelf dari drawer, masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `python manage.py runserver` di repo web, nyalakan emulator, lalu:
+Tes unit dan widget: `flutter test` (199 tes). Tes end-to-end (`integration_test/app_test.dart`) menjalankan aplikasi di emulator Android terhadap server Django lokal: membuka Shelf dari drawer, masuk, membuka shelf publik, lalu membuat shelf. Server perlu akun `tamu@example.com` (password `rahasia123`) dan shelf publik "Teh kemasan e2e" berisi "Teh Manis A" dan "Teh Tawar B". Jalankan `python manage.py runserver` di repo web, nyalakan emulator, lalu:
 
 ```bash
 flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000
@@ -93,7 +93,7 @@ flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=API_B
 flutter build apk --release
 ```
 
-Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan tes dan membangun APK dari `bitrise.yml`. APK dari build itu kami unggah ke GitHub Releases (rilis `v1.0.0` memakai APK dari penggabungan `dev` ke `main` pada 9 Desember 2026). Font Inter dimuat lewat paket `google_fonts`, jadi font diunduh saat aplikasi pertama kali dibuka.
+Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan tes dan membangun APK dari `bitrise.yml`. APK dari build itu kami unggah ke GitHub Releases (rilis `v1.0.1` memakai APK dari penggabungan `dev` ke `main` pada 9 Desember 2026). Font Inter dimuat lewat paket `google_fonts`, jadi font diunduh saat aplikasi pertama kali dibuka.
 
 ## Alur Git
 

@@ -54,4 +54,27 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
     await pumpUntil(tester, find.text(name));
   });
+  testWidgets('logged in user edits the account on the Akun page', (tester) async {
+    await (await SharedPreferences.getInstance()).clear();
+    await app.main();
+    await pumpUntil(tester, find.byTooltip('Open navigation menu'));
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Masuk'));
+    await pumpUntil(tester, find.text('Email atau username'));
+    await tester.enterText(find.byType(TextFormField).at(0), 'tamu@example.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'rahasia123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await pumpUntil(tester, find.text('Shelf Saya'));
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Akun'));
+    await pumpUntil(tester, find.text('Data akun'));
+    await tester.enterText(find.byType(TextFormField).at(0), 'Tamu E2E');
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan perubahan'));
+    await pumpUntil(tester, find.text('Data akun diperbarui.'));
+    await tester.scrollUntilVisible(find.text('Aktivitasmu'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Preferensi Nutrisi'), findsOneWidget);
+  });
 }

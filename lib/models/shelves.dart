@@ -126,18 +126,24 @@ class ComparisonRow {
   String display(ComparisonCell cell) {
     final value = cell.value;
     if (cell.isEmpty) return 'Tidak diketahui';
+    if (value is String && kind != 'nutri' && kind != 'green') {
+      if (value == 'unknown') return 'Tidak diketahui';
+      if (value == 'not-applicable') return 'Tidak berlaku';
+    }
     if (cell.estimate.isNotEmpty) return '${grade(cell.estimate)} · Estimasi';
     if (kind == 'nova') return 'NOVA $value';
     if (kind == 'nutri' || kind == 'green') return grade(value.toString());
     if (value is num && unit.isNotEmpty) return '$value $unit';
-    return value.toString();
+    final text = value.toString();
+    return kind == 'text' && text.isNotEmpty ? text[0].toUpperCase() + text.substring(1) : text;
   }
 }
 
-/// A grade as the web shows it: "a-plus" is A+, "unknown" and "not-applicable" stay as they are.
+/// A grade as the web shows it: "a-plus" is A+, "unknown" is "Tidak diketahui" and "not-applicable" is "Tidak berlaku".
 String grade(String value) => switch (value) {
       'a-plus' => 'A+',
-      'unknown' || 'not-applicable' => value,
+      'unknown' => 'Tidak diketahui',
+      'not-applicable' => 'Tidak berlaku',
       _ => value.toUpperCase(),
     };
 

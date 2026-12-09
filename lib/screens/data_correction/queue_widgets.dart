@@ -45,7 +45,7 @@ class QueueStatsGrid extends StatelessWidget {
         background: CorrectionColors.leaf,
         foreground: CorrectionColors.primary,
         value: shelfAvailable ? formatTimes(stats.shelfAverage) : '—',
-        title: 'Rata-rata di shelf',
+        title: 'Rata-rata frekuensi shelf',
         caption: shelfAvailable
             ? 'kemunculan per produk'
             : 'data shelf belum tersedia',

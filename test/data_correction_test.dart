@@ -244,7 +244,7 @@ void main() {
         'Menunggu kontribusi',
         'Diajukan minggu ini',
         'Disetujui',
-        'Rata-rata di shelf',
+        'Rata-rata frekuensi shelf',
       ]) {
         expect(find.text(label), findsOneWidget);
       }

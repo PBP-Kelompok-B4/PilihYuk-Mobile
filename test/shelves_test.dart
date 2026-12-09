@@ -40,7 +40,7 @@ void main() {
     expect(detail.comparedProducts.map((p) => p.name), ['B', 'A']);
     final [nutri, protein] = detail.rows;
     expect(nutri.cells.map(nutri.display), ['B', 'Tidak diketahui']);
-    expect(protein.cells.map(protein.display), ['9.0 g', 'unknown']);
+    expect(protein.cells.map(protein.display), ['9.0 g', 'Tidak diketahui']);
     expect([protein.preferred, protein.cells.first.best], [true, true]);
   });
 
@@ -99,7 +99,9 @@ void main() {
       {'value': 'unknown', 'best': false, 'product_id': 2, 'estimate': 'c'},
       {'value': 'unknown', 'best': false, 'product_id': 3, 'estimate': ''},
     ]);
-    expect(green.cells.map(green.display), ['A+', 'C · Estimasi', 'unknown']);
+    expect(green.cells.map(green.display), ['A+', 'C · Estimasi', 'Tidak diketahui']);
+    final origin = row('text', [{'value': 'indonesia', 'best': false, 'product_id': 1}, {'value': 'not-applicable', 'best': false, 'product_id': 2}]);
+    expect(origin.cells.map(origin.display), ['Indonesia', 'Tidak berlaku']);
     expect(green.cells.map(green.correctionFields), [null, null, <String>[]]);
     final nova = row('nova', [{'value': 4, 'best': false, 'product_id': 1}]);
     expect(nova.display(nova.cells.single), 'NOVA 4');

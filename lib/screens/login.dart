@@ -22,7 +22,7 @@ class _LoginPageState extends State<LoginPage> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   bool _loading = false;
-  bool _remember = false;
+  bool _remember = true;
 
   Future<void> _submit(CookieRequest request) async {
     if (!_formKey.currentState!.validate()) return;

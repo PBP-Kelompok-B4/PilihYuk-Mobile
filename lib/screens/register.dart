@@ -3,6 +3,8 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/screens/auth_layout.dart';
+import 'package:pilihyuk_mobile/screens/login.dart';
+import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 
@@ -33,7 +35,7 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!mounted) return;
       if (response['status'] == true) {
         showToast(context, 'Akun berhasil dibuat. Silakan masuk.');
-        Navigator.pop(context);
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()));
       } else {
         setState(() => _errors = Map<String, dynamic>.from(response['errors'] ?? {}));
       }
@@ -58,7 +60,22 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     final request = context.watch<CookieRequest>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: Navigator.canPop(context) ? 104 : 56,
+        leading: Builder(
+          builder: (context) => Row(children: [
+            if (Navigator.canPop(context)) const BackButton(),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              icon: const Icon(Icons.menu),
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ]),
+        ),
+        title: const Text('Daftar'),
+      ),
+      drawer: const LeftDrawer(),
       body: AuthLayout(
         formKey: _formKey,
         title: 'Buat Akun',
@@ -87,7 +104,8 @@ class _RegisterPageState extends State<RegisterPage> {
             child: Text(_loading ? 'Memproses...' : 'Buat Akun'),
           ),
           const SizedBox(height: CorrectionSizes.gapMd),
-          AuthSwitch(question: 'Sudah punya akun?', label: 'Masuk', onPressed: () => Navigator.pop(context)),
+          AuthSwitch(question: 'Sudah punya akun?', label: 'Masuk',
+              onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()))),
         ],
       ),
     );

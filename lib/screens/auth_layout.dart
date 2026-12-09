@@ -49,6 +49,8 @@ class AuthField extends StatelessWidget {
     this.helper,
     this.serverError,
     this.validator,
+    this.hint,
+    this.readOnly = false,
   });
 
   final TextEditingController controller;
@@ -60,6 +62,8 @@ class AuthField extends StatelessWidget {
   final String? helper;
   final String? serverError;
   final FormFieldValidator<String>? validator;
+  final String? hint;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +82,8 @@ class AuthField extends StatelessWidget {
               keyboardType: keyboardType,
               autofillHints: autofillHints,
               validator: validator,
-              decoration: CorrectionInputs.decoration(helper: helper).copyWith(
+              readOnly: readOnly,
+              decoration: CorrectionInputs.decoration(helper: helper, hint: hint).copyWith(
                 prefixIcon: Icon(icon, size: 18, color: CorrectionColors.muted),
               ),
             ),

@@ -139,9 +139,21 @@ class _LeftDrawerState extends State<LeftDrawer> {
               ),
               child: Row(
                 children: [
+                  IconButton(
+                    tooltip: 'Tutup menu',
+                    icon: const Icon(Icons.menu, color: _text, size: 20),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  IconButton(
+                    tooltip: 'Cari produk',
+                    icon: const Icon(Icons.search, color: _text, size: 20),
+                    onPressed: _loggingOut
+                        ? null
+                        : () => _open(const ProductCatalogPage()),
+                  ),
                   Expanded(
                     child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: Alignment.centerRight,
                       child: TextButton(
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
@@ -156,18 +168,6 @@ class _LeftDrawerState extends State<LeftDrawer> {
                         ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Cari produk',
-                    icon: const Icon(Icons.search, color: _text, size: 20),
-                    onPressed: _loggingOut
-                        ? null
-                        : () => _open(const ProductCatalogPage()),
-                  ),
-                  IconButton(
-                    tooltip: 'Tutup navigasi',
-                    icon: const Icon(Icons.menu, color: _text, size: 20),
-                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
@@ -187,11 +187,6 @@ class _LeftDrawerState extends State<LeftDrawer> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: 'Tutup menu',
-                        icon: const Icon(Icons.close, color: _text, size: 20),
-                        onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
                   ),

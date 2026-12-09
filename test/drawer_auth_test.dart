@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:pilihyuk_mobile/screens/login.dart';
+import 'package:pilihyuk_mobile/screens/register.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
@@ -71,5 +72,14 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Bandingkan sebelum pilih.'), findsOneWidget);
+  });
+  testWidgets('register as the only page still reaches Login and has a drawer', (tester) async {
+    await tester.pumpWidget(Provider<CookieRequest>.value(
+        value: _Signed(false), child: const MaterialApp(home: RegisterPage())));
+    expect(find.byTooltip('Open navigation menu'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Sudah punya akun?'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.widgetWithText(TextButton, 'Masuk'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 }

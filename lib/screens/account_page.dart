@@ -25,6 +25,9 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _username = TextEditingController();
+  String _savedName = '';
+  String _savedEmail = '';
   final _current = TextEditingController();
   final _old = TextEditingController();
   final _new1 = TextEditingController();
@@ -49,6 +52,9 @@ class _AccountPageState extends State<AccountPage> {
   void _fill(dynamic data) {
     _name.text = data['display_name'] ?? '';
     _email.text = data['email'] ?? '';
+    _username.text = data['username'] ?? '';
+    _savedName = _name.text;
+    _savedEmail = _email.text;
     _staff = data['is_staff'] == true;
   }
 
@@ -139,7 +145,7 @@ class _AccountPageState extends State<AccountPage> {
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _current, _old, _new1, _new2]) {
+    for (final c in [_name, _email, _username, _current, _old, _new1, _new2]) {
       c.dispose();
     }
     super.dispose();
@@ -165,12 +171,20 @@ class _AccountPageState extends State<AccountPage> {
               const Text('Data akun', style: CorrectionText.sectionTitle),
               const SizedBox(height: CorrectionSizes.gapMd),
               AuthField(
+                  controller: _username,
+                  label: 'Username',
+                  icon: Icons.badge_outlined,
+                  readOnly: true,
+                  helper: 'Dipakai untuk masuk. Ikut berubah bila email diganti.'),
+              AuthField(
                   controller: _name,
+                  hint: _savedName,
                   label: 'Nama tampilan',
                   icon: Icons.person_outline,
                   serverError: _err(_profileErrors, 'display_name')),
               AuthField(
                   controller: _email,
+                  hint: _savedEmail,
                   label: 'Email',
                   icon: Icons.mail_outline,
                   keyboardType: TextInputType.emailAddress,

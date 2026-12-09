@@ -115,24 +115,27 @@ class _BerandaPageState extends State<BerandaPage> {
       surfaceTintColor: Colors.white,
       toolbarHeight: 68,
       automaticallyImplyLeading: false,
-      titleSpacing: 20,
+      titleSpacing: 8,
       shape: const Border(bottom: BorderSide(color: _line)),
-      title: const _Logo(),
-      actions: [
-        IconButton(
-          tooltip: 'Cari produk',
-          icon: const Icon(Icons.search, color: _ink),
-          onPressed: _openCatalog,
-        ),
-        Builder(
-          builder: (context) => IconButton(
-            tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-            icon: const Icon(Icons.menu, color: _ink),
-            onPressed: () => Scaffold.of(context).openDrawer(),
+      title: Row(
+        children: [
+          Builder(
+            builder: (context) => IconButton(
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              icon: const Icon(Icons.menu, color: _ink),
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-      ],
+          IconButton(
+            tooltip: 'Cari produk',
+            icon: const Icon(Icons.search, color: _ink),
+            onPressed: _openCatalog,
+          ),
+          const Spacer(),
+          const _Logo(),
+          const SizedBox(width: 12),
+        ],
+      ),
     ),
     drawer: const LeftDrawer(),
     body: RefreshIndicator(

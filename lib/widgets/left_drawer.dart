@@ -56,7 +56,7 @@ class LeftDrawer extends StatelessWidget {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context)
                     .showSnackBar(SnackBar(content: Text(response['message'] ?? 'Gagal keluar.')));
-                open(context, const ProductCatalogPage());
+                open(context, const ShelvesPage());
               },
             )
           else

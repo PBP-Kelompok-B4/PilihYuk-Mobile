@@ -6,7 +6,7 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/screens/product_catalog/catalog_api.dart';
 
-// Run explicitly with flutter test tool/local_session_test.dart and BASE_URL.
+// Run explicitly with flutter test tool/local_session_test.dart and API_BASE_URL.
 // The account and server must belong to a disposable local integration copy.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

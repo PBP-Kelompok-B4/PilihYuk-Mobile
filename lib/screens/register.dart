@@ -13,10 +13,10 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _fields = {
-    'display_name': ('Nama tampilan', TextEditingController()),
-    'email': ('Email', TextEditingController()),
-    'password1': ('Password', TextEditingController()),
-    'password2': ('Konfirmasi password', TextEditingController()),
+    'display_name': ('Nama tampilan', Icons.person_outline, TextEditingController()),
+    'email': ('Email', Icons.mail_outline, TextEditingController()),
+    'password1': ('Password', Icons.lock_outline, TextEditingController()),
+    'password2': ('Konfirmasi password', Icons.lock_outline, TextEditingController()),
   };
   Map<String, dynamic> _errors = {};
   bool _loading = false;
@@ -26,7 +26,7 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() => _loading = true);
     try {
       final response = await request.post('$baseUrl/api/v1/auth/register/',
-          {for (final e in _fields.entries) e.key: e.value.$2.text});
+          {for (final e in _fields.entries) e.key: e.value.$3.text});
       if (!mounted) return;
       if (response['status'] == true) {
         ScaffoldMessenger.of(context)
@@ -48,7 +48,7 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void dispose() {
     for (final field in _fields.values) {
-      field.$2.dispose();
+      field.$3.dispose();
     }
     super.dispose();
   }
@@ -63,7 +63,10 @@ class _RegisterPageState extends State<RegisterPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            for (final MapEntry(key: name, value: (label, controller)) in _fields.entries)
+            Text('Buat Akun', style: Theme.of(context).textTheme.headlineMedium),
+            const Text('Gratis. Kamu bisa langsung membuat shelf pertama.'),
+            const SizedBox(height: 16),
+            for (final MapEntry(key: name, value: (label, icon, controller)) in _fields.entries)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: TextFormField(
@@ -71,6 +74,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscureText: name.startsWith('password'),
                   decoration: InputDecoration(
                     labelText: label,
+                    prefixIcon: Icon(icon),
+                    helperText: name == 'password2' ? 'Minimal 8 karakter, berisi huruf dan angka.' : null,
                     // Pesan validasi dari form Django, misalnya email sudah terdaftar.
                     errorText: (_errors[name] as List?)?.join(' '),
                   ),
@@ -83,8 +88,9 @@ class _RegisterPageState extends State<RegisterPage> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _loading ? null : () => _submit(request),
-              child: Text(_loading ? 'Memproses...' : 'Daftar'),
+              child: Text(_loading ? 'Memproses...' : 'Buat Akun'),
             ),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Sudah punya akun? Masuk')),
           ],
         ),
       ),

@@ -27,10 +27,13 @@ Future<CatalogReply> sendCatalogWrite(
     send.add(body);
     final response = await send.close();
     final text = await response.transform(utf8.decoder).join();
-    return (
-      status: response.statusCode,
-      data: text.isEmpty ? null : jsonDecode(text),
-    );
+    Object? data;
+    try {
+      data = text.isEmpty ? null : jsonDecode(text);
+    } on FormatException {
+      data = null; // an HTML error page: the status code still tells the story
+    }
+    return (status: response.statusCode, data: data);
   } finally {
     client.close(force: true);
   }

@@ -361,7 +361,7 @@ void main() {
       expect(otherHits, 0);
     });
 
-    test('non-JSON server error is a failure', () async {
+    test('non-JSON server error keeps its status as a failure', () async {
       onPost = (r) async {
         r.response
           ..statusCode = 500
@@ -374,7 +374,7 @@ void main() {
           CookieRequest(),
           root: 'http://127.0.0.1:${server.port}',
         ).mutate('7/edit/', {}),
-        throwsA(isA<FormatException>()),
+        throwsA(isA<CatalogFailure>().having((e) => e.status, 'status', 500)),
       );
     });
   });

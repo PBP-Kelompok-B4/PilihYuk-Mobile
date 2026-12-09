@@ -608,6 +608,7 @@ class _ProductImage extends StatelessWidget {
     }
     return Image.network(
       url,
+      cacheWidth: 400,
       fit: BoxFit.contain,
       errorBuilder: (_, _, _) => fallback,
       loadingBuilder: (context, child, progress) =>

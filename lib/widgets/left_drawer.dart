@@ -13,6 +13,7 @@ class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
 
   static final modules = <(String, IconData, Widget Function())>[
+    ('Beranda', Icons.home_outlined, () => const BerandaPage()),
     ('Katalog Produk', Icons.inventory_2_outlined, () => const ProductCatalogPage()),
     ('Shelf', Icons.view_column_outlined, () => const ShelvesPage()),
     ('Rekomendasi', Icons.thumb_up_alt_outlined, () => const RecommendationsPage()),
@@ -56,7 +57,7 @@ class LeftDrawer extends StatelessWidget {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context)
                     .showSnackBar(SnackBar(content: Text(response['message'] ?? 'Gagal keluar.')));
-                open(context, const ShelvesPage());
+                open(context, const BerandaPage());
               },
             )
           else

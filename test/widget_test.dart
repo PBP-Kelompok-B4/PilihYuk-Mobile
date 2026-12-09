@@ -45,6 +45,11 @@ void main() {
       await settle();
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
     }
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await settle();
+    await tester.tap(find.widgetWithText(ListTile, 'Beranda'));
+    await settle();
+    expect(find.byType(BerandaPage), findsOneWidget);
     // The drawer test uses real API clients with simulated time. Let the
     // recommendations read timeout settle after navigating away.
     await tester.pump(const Duration(seconds: 21));

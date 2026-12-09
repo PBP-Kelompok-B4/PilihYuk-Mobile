@@ -135,6 +135,9 @@ Tampilan paling banyak butuh arahan manual, terutama posisi ikon burger, ikon tu
 
 ### Muhammad Rayyan Basalamah
 
+Saya memakai Claude dari Anthropic (model Claude Opus 5.5) untuk membantu membuat halaman Modul 4 di Flutter: Antrean Data, Lengkapi Data, Pengajuan Saya, ubah usulan, serta Moderasi dan Review untuk kurator, beserta model dan tesnya. Pekerjaan saya bagi per tahap, dan setiap perubahan saya tempel serta uji sendiri dengan `flutter analyze`, tes, dan emulator Android.
+
+Beberapa hasil AI perlu diperbaiki, misalnya AI sempat bekerja dari file yang sudah usang dan menilai tampilan sudah sesuai Figma padahal belum lengkap. Tampilan itu kemudian dirapikan Ahmad Rizki Daffaa dan sudah saya periksa. Saya tetap bertanggung jawab untuk memahami kode ini dan menjelaskannya saat demo.
 
 ### Jonathan Sebastian Sindhu
 

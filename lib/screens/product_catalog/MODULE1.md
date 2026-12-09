@@ -23,7 +23,7 @@ Pesan galat berasal dari `error.message` dan `fields` backend. `CatalogFailure` 
 
 Bagian: navbar (logo, cari → Katalog, menu → LeftDrawer), hero dengan tombol Cari Produk dan Jelajahi Shelf, shelf unggulan, Cara kerja, Shelf pilihan (maks. empat kartu, Bandingkan → `ShelfDetailPage`, Lihat semua shelf → `ShelvesPage`), Kenapa PilihYuk, CTA gelap, dan footer. Data shelf diambil dari `GET /api/v1/shelves/?urutan=populer` dengan aturan yang sama seperti `ShelvesPage`: shelf publik dengan minimal dua produk, dan shelf unggulan adalah yang pertama dengan `save_count > 0`. Tabel memakai `ComparisonTable` milik modul Shelf tanpa aksi Pilih. Tanpa shelf unggulan, Beranda menampilkan "Contoh dari katalog" (empat produk pertama katalog), seperti situs web. Setiap bagian data memiliki status memuat, galat dengan Coba lagi, dan kosong.
 
-Penyimpangan dari Figma: ikon lucide diganti ikon Material (`Icons.balance`, `search`, `menu`) karena proyek tidak memakai flutter_svg; font Inter tidak ditambahkan; tabel mengikuti gaya `ComparisonTable`; label "Diurutkan: …" tidak ditampilkan karena tidak tersedia di model shelf. LeftDrawer belum memiliki entri Beranda dan logout masih kembali ke `ShelvesPage`; keduanya milik infrastruktur bersama dan belum diubah.
+Penyimpangan dari Figma: ikon lucide diganti ikon Material (`Icons.balance`, `search`, `menu`) karena proyek tidak memakai flutter_svg; font Inter tidak ditambahkan; tabel mengikuti gaya `ComparisonTable`; label "Diurutkan: …" tidak ditampilkan karena tidak tersedia di model shelf. LeftDrawer sudah memiliki entri Beranda dan logout kembali ke Beranda.
 
 ## Detail dan daftar
 

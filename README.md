@@ -38,7 +38,7 @@ Tiap anggota membuat endpoint Django REST Framework di repositori situs web dan 
 | Rekomendasi Komunitas | Rafael Arlen Wijanarko | Daftar dengan filter dan urutan, detail, usulan, suara, ubah dan hapus | `/api/v1/recommendations/` |
 | Antrean Data | Muhammad Rayyan Basalamah | Antrean kontribusi, ajukan koreksi, koreksi saya, antrean dan tinjauan kurator | `/api/v1/corrections/` |
 | Preferensi dan Keputusan | Jonathan Sebastian Sindhu | Atur preferensi, pratinjau urutan, riwayat keputusan | `/api/v1/preferences/` |
-| Akun (bersama) | Ahmad Rizki Daffaa | Masuk, daftar, keluar, drawer navigasi | `/api/v1/auth/` |
+| Akun (bersama) | Ahmad Rizki Daffaa | Masuk, daftar, keluar, drawer navigasi (menu Figma dengan inisial dan nama tampilan, tanpa email), tata letak auth bersama dan toast | `/api/v1/auth/` |
 
 Modul saling terhubung. Tabel pembanding mengikuti preferensi pengguna (modul 5), tombol "Pilih ini" mencatat keputusan ke riwayat (modul 5), dan sel "Tidak diketahui" membuka form koreksi (modul 4).
 

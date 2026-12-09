@@ -1,3 +1,5 @@
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
+import 'package:pilihyuk_mobile/screens/data_correction/correction_widgets.dart' show showConfirmSheet;
 import 'dart:async';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -125,9 +127,7 @@ class _ProductCatalogPageState extends State<ProductCatalogPage> {
       options = await api.filters();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pilihan filter gagal dimuat.')),
-        );
+        showToast(context, 'Pilihan filter gagal dimuat.', success: false);
       }
       return;
     }
@@ -958,11 +958,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     }
                   }
                   if (context.mounted && !opened) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Tautan sumber gagal dibuka.'),
-                      ),
-                    );
+                    showToast(context, 'Tautan sumber gagal dibuka.', success: false);
                   }
                 },
                 child: const Text('Lihat di Open Food Facts'),

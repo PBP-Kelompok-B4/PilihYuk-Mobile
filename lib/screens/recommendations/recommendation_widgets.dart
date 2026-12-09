@@ -1,3 +1,4 @@
+import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 import 'package:flutter/material.dart';
 import 'package:pilihyuk_mobile/models/recommendations.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
@@ -89,14 +90,12 @@ class RecommendationLoadError extends StatelessWidget {
 }
 
 void showRecommendationError(BuildContext context, Object error) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        error is RecommendationApiException
-            ? error.message
-            : 'Gagal menghubungi server. Coba lagi.',
-      ),
-    ),
+  showToast(
+    context,
+    error is RecommendationApiException
+        ? error.message
+        : 'Gagal menghubungi server. Coba lagi.',
+    success: false,
   );
 }
 

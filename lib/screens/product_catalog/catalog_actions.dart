@@ -85,23 +85,13 @@ class _EditorState extends State<_Editor> {
     if (!key.currentState!.validate()) return;
     final p = widget.product;
     if (widget.deleting) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('Hapus ${p!.name}?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Hapus'),
-            ),
-          ],
-        ),
+      final confirmed = await showConfirmSheet(
+        context,
+        title: 'Hapus ${p!.name}?',
+        message: 'Produk ini akan dihapus dari katalog.',
+        confirmLabel: 'Hapus',
       );
-      if (!mounted || confirmed != true) return;
+      if (!mounted || !confirmed) return;
     }
     setState(() {
       busy = true;
@@ -141,14 +131,11 @@ class _EditorState extends State<_Editor> {
       );
       final product = CatalogProduct.fromJson(data);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.lookup && data["created"] == false
-                ? "Produk sudah ada di katalog."
-                : "Produk berhasil disimpan.",
-          ),
-        ),
+      showToast(
+        context,
+        widget.lookup && data["created"] == false
+            ? "Produk sudah ada di katalog."
+            : "Produk berhasil disimpan.",
       );
       if (p != null) {
         Navigator.pop(context, product);

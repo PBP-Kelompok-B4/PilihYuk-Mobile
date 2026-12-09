@@ -1,3 +1,4 @@
+import 'package:pilihyuk_mobile/screens/data_correction/correction_widgets.dart' show showConfirmSheet;
 import 'package:flutter/material.dart';
 import 'package:pilihyuk_mobile/models/recommendations.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
@@ -60,24 +61,13 @@ class _RecommendationDetailPageState extends State<RecommendationDetailPage> {
   }
 
   Future<void> _delete(CommunityRecommendation item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tarik rekomendasi?'),
-        content: const Text('Rekomendasi dan semua suaranya akan dihapus.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Tarik'),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmSheet(
+      context,
+      title: 'Tarik rekomendasi?',
+      message: 'Rekomendasi dan semua suaranya akan dihapus.',
+      confirmLabel: 'Tarik',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() => _saving = true);
     try {
       await widget.api.delete(item.id);

@@ -46,7 +46,7 @@ class PreferencesAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
     toolbarHeight: 68,
     automaticallyImplyLeading: false,
-    titleSpacing: 20,
+    titleSpacing: 8,
     backgroundColor: Colors.white,
     foregroundColor: preferencesInk,
     surfaceTintColor: Colors.transparent,
@@ -57,23 +57,30 @@ class PreferencesAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: SizedBox(height: 1, width: double.infinity),
       ),
     ),
-    title: const PilihYukBrand(),
-    actions: [
-      IconButton(
-        tooltip: 'Cari produk',
-        icon: const Icon(Icons.search, size: 20),
-        onPressed: () => Navigator.push<void>(
-          context,
-          MaterialPageRoute(builder: (_) => const ProductCatalogPage()),
+    title: Row(
+      children: [
+        Builder(
+          builder: (context) => IconButton(
+            tooltip: 'Buka menu',
+            icon: const Icon(Icons.menu, size: 20),
+            onPressed: () => Scaffold.of(context).openEndDrawer(),
+          ),
         ),
-      ),
-      IconButton(
-        tooltip: 'Buka menu',
-        icon: const Icon(Icons.menu, size: 20),
-        onPressed: () => Scaffold.of(context).openEndDrawer(),
-      ),
-      const SizedBox(width: 12),
-    ],
+        IconButton(
+          tooltip: 'Cari produk',
+          icon: const Icon(Icons.search, size: 20),
+          onPressed: () => Navigator.push<void>(
+            context,
+            MaterialPageRoute(builder: (_) => const ProductCatalogPage()),
+          ),
+        ),
+        const Spacer(),
+        const Flexible(
+          child: FittedBox(fit: BoxFit.scaleDown, child: PilihYukBrand()),
+        ),
+        const SizedBox(width: 12),
+      ],
+    ),
   );
 }
 

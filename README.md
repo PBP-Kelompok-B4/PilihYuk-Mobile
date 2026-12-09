@@ -94,7 +94,7 @@ flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=API_B
 flutter build apk --release
 ```
 
-Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. Bitrise menjalankan tes dan membangun APK dari `bitrise.yml`. APK dari build itu kami unggah ke GitHub Releases (rilis `v1.0.1` memakai APK dari penggabungan `dev` ke `main` pada 9 Desember 2026). Font Inter dimuat lewat paket `google_fonts`, jadi font diunduh saat aplikasi pertama kali dibuka.
+Hasilnya di `build/app/outputs/flutter-apk/app-release.apk`. GitHub Actions (`.github/workflows/build.yml`) menjalankan analisis, tes, dan build APK pada setiap push ke `main` dan setiap tag `v*`. APK-nya tersedia sebagai artifact run dan, untuk tag, dilampirkan ke rilis GitHub (rilis `v1.0.0` memakai APK dari Bitrise, `v1.0.1` dan `v1.0.2` dibuat lokal). Font Inter dimuat lewat paket `google_fonts`, jadi font diunduh saat aplikasi pertama kali dibuka.
 
 ## Alur Git
 

@@ -143,3 +143,14 @@ Beberapa hasil AI perlu diperbaiki. AI juga sempat mencoba memasang alat formatt
 
 ### Jonathan Sebastian Sindhu
 
+Saya menggunakan Codex di VS Code untuk membantu pengembangan Modul 5 di Flutter. Cakupannya meliputi model Dart dan klien API, halaman Preferensi Nutrisi dan pratinjau urutan produk, serta Riwayat Keputusan untuk membuat keputusan, menyunting catatan, memfilter, menghapus massal, dan mengekspor CSV. Codex juga membantu menghubungkan Riwayat ke detail produk dan shelf, menyesuaikan drawer, serta menulis dan menjalankan tes widget.
+
+Saya membagi pekerjaan menjadi fitur minimum untuk Checkpoint 1 dan fitur final. Saya memberikan wireframe Figma, contoh dari modul Shelf dan situs Django, Tutorial 8 dan 9, serta rubrik penilaian. Saya meminta Codex mengikuti pola kode tutorial ketika tersedia, mempertahankan nama kelas halaman, dan membatasi perubahan pada modul saya. Saya memberi arahan tersendiri saat navigasi Riwayat perlu ditambahkan ke drawer bersama, lalu meminta perubahan dari `dev` diperiksa sebelum commit. Codex membuat commit lokal setelah saya minta. Push dan pengelolaan PR saya lakukan sendiri.
+
+Saat meninjau hasilnya, saya meminta beberapa koreksi konkret. Ekspor CSV awal hanya menyalin isi ke clipboard. Saya meminta file CSV yang benar-benar bisa disimpan. Saya juga menetapkan judul kartu riwayat memakai nama shelf atau “Tidak diketahui” ketika shelf tidak tersedia. Untuk formulir, saya merujuk urutan di situs web: produk, shelf opsional, lalu catatan opsional. Setelah melihat alur filter, saya meminta dua kolom tanggal langsung di panel dan pintasan filter turun ke baris berikutnya saat layar sempit.
+
+Layar merah pada Riwayat Keputusan menunjukkan keterbatasan tes awal. Diagnosis pertama belum menemukan penyebabnya. Saya mengirim tangkapan layar dan stack trace dari emulator, yang menunjukkan kolom pencarian membaca status buka-tutup panel sebagai posisi gulir. Codex mereproduksi galat itu dengan tes regresi dan memberi kolom pencarian `PageStorageKey` tersendiri. Pemeriksaan ini menunjukkan pentingnya mencoba alur di emulator dan membawa pesan exception pertama saat sebuah masalah belum muncul di tes otomatis.
+
+Pada verifikasi sebelum commit mobile, `flutter analyze` selesai tanpa temuan dan 197 tes Flutter lulus. Tes mencakup navigasi drawer, filter riwayat pada layar sempit, regresi layar merah, dan pemulihan pratinjau setelah permintaan gagal. Tes widget memakai respons simulasi untuk skenario tersebut. Verifikasi akun yang login, penyimpanan data di PWS, dan hasil unduhan CSV di perangkat tetap perlu diperiksa melalui alur aplikasi. Saya bertanggung jawab atas peninjauan hasil dan penjelasan kode saat demo.
+
+Log Obrolan / Riwayat: [Tautan log chat atau ringkasan obrolan](https://chatgpt.com/s/cx_6b1978e274d0819184a2268e04d8f47e)

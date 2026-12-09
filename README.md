@@ -135,9 +135,11 @@ Tampilan paling banyak butuh arahan manual, terutama posisi ikon burger, ikon tu
 
 ### Muhammad Rayyan Basalamah
 
-Saya memakai Claude dari Anthropic (model Claude Opus 5.5) untuk membantu membuat halaman Modul 4 di Flutter: Antrean Data, Lengkapi Data, Pengajuan Saya, ubah usulan, serta Moderasi dan Review untuk kurator, beserta model dan tesnya. Pekerjaan saya bagi per tahap, dan setiap perubahan saya tempel serta uji sendiri dengan `flutter analyze`, tes, dan emulator Android.
+Saya memakai Claude dari Anthropic (model Claude Opus 5.5) untuk membantu membuat halaman Modul 4 di Flutter: Antrean Data, Lengkapi Data, Pengajuan Saya, detail pengajuan, ubah usulan yang masih pending, serta Moderasi dan Review untuk kurator. AI juga membantu menulis model `lib/models/data_correction.dart`, pemanggilan API di `correction_api.dart`, dan tes `data_correction_*_test.dart` (115 tes saat pemeriksaan akhir). Wireframe mobile dibaca lewat Figma MCP.
 
-Beberapa hasil AI perlu diperbaiki, misalnya AI sempat bekerja dari file yang sudah usang dan menilai tampilan sudah sesuai Figma padahal belum lengkap. Tampilan itu kemudian dirapikan Ahmad Rizki Daffaa dan sudah saya periksa. Saya tetap bertanggung jawab untuk memahami kode ini dan menjelaskannya saat demo.
+Pekerjaan saya bagi per tahap dengan aturan tertulis di awal. AI hanya boleh mengubah `lib/screens/data_correction/`, `lib/models/data_correction.dart`, dan tes data_correction, serta harus bertanya sebelum menambah paket. Setiap perubahan ditampilkan lengkap di chat, lalu saya tempel sendiri dan saya cek dengan `flutter analyze`, `dart format`, `flutter test`, dan uji manual di emulator Android terhadap PWS. AI tidak boleh menyatakan tes lulus sebelum saya mengirim hasilnya.
+
+Beberapa hasil AI perlu diperbaiki. AI juga sempat mencoba memasang alat formatter tanpa izin, dan langkah itu ditolak. AI menilai tampilan sudah sesuai Figma padahal judul, kartu panduan kontribusi, dan bilah frekuensi shelf belum ada. Bagian itu kemudian dirapikan Daffaa pada 9 Desember, bersama `withCredentials` agar sesi terkirim saat aplikasi berjalan di Chrome, dan perubahannya sudah saya periksa. Saya tetap bertanggung jawab untuk memahami kode ini dan menjelaskannya saat demo.
 
 ### Jonathan Sebastian Sindhu
 

@@ -8,7 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 100; i++) {
     await tester.pump(const Duration(milliseconds: 200));
-    if (finder.evaluate().isNotEmpty) return;
+    if (finder.evaluate().isNotEmpty) {
+      await tester.pump(const Duration(milliseconds: 800));
+      return;
+    }
   }
   final shown = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).join(' | ');
   throw TestFailure('Not found after 20 s: $finder\nOn screen: $shown');

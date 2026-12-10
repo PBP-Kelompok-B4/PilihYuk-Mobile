@@ -37,7 +37,9 @@ class _RegisterPageState extends State<RegisterPage> {
         showToast(context, 'Akun berhasil dibuat. Silakan masuk.');
         Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()));
       } else {
-        setState(() => _errors = Map<String, dynamic>.from(response['errors'] ?? {}));
+        final errors = Map<String, dynamic>.from(response['errors'] ?? {});
+        setState(() => _errors = errors);
+        if (errors.isEmpty) showToast(context, response['message'] ?? 'Gagal mendaftar. Coba lagi.', success: false);
       }
     } catch (e) {
       if (mounted) {

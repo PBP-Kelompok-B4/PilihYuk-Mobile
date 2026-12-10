@@ -27,7 +27,11 @@ class _ShelfCandidatesPageState extends State<ShelfCandidatesPage> {
     return [for (final item in data['results']) ShelfProduct.fromJson(item)];
   }
 
+  bool _adding = false;
+
   Future<void> _add(ShelfProduct product) async {
+    if (_adding) return;
+    _adding = true;
     try {
       final r = await sendJson(context.read<CookieRequest>(), 'POST',
           '$baseUrl/api/v1/shelves/${widget.shelfId}/products/', {'product': product.id});
@@ -40,6 +44,8 @@ class _ShelfCandidatesPageState extends State<ShelfCandidatesPage> {
       }
     } on Exception {
       if (mounted) showToast(context, 'Gagal menghubungi server. Coba lagi.', success: false);
+    } finally {
+      _adding = false;
     }
   }
 

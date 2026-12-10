@@ -11,7 +11,7 @@ class _Req extends CookieRequest {
   bool get loggedIn => true;
   @override
   Future<dynamic> get(String url) async =>
-      {'status': true, 'display_name': 'Rani Ayu', 'email': 'rani@example.com', 'is_staff': staff};
+      {'status': true, 'display_name': 'Rani Ayu', 'username': 'rani@example.com', 'email': 'rani@example.com', 'is_staff': staff};
 }
 
 Future<void> _pump(WidgetTester tester, bool staff) async {

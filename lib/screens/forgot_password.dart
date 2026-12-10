@@ -34,7 +34,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         showToast(context, response['message']);
         Navigator.pop(context);
       } else {
-        setState(() => _error = ((response['errors'] ?? {})['email'] as List?)?.join(' ') ?? 'Email tidak valid.');
+        setState(() => _error = ((response['errors'] ?? {})['email'] as List?)?.join(' ') ?? response['message'] ?? 'Email tidak valid.');
       }
     } catch (_) {
       if (mounted) setState(() => _error = 'Tidak bisa mengirim tautan sekarang. Coba lagi nanti.');

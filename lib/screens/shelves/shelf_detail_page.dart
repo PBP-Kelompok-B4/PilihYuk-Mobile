@@ -100,7 +100,36 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
     }
   }
 
+  Widget? _moreMenu(ShelfDetail detail, bool isOwner, bool loggedIn) {
+    final items = <PopupMenuEntry<String>>[
+      if (detail.compared.isNotEmpty) const PopupMenuItem(value: 'csv', child: Text('Salin tabel (CSV)')),
+      if (loggedIn) const PopupMenuItem(value: 'duplicate', child: Text('Duplikat shelf')),
+      if (isOwner)
+        PopupMenuItem(value: 'visibility', child: Text(detail.shelf.isPrivate ? 'Jadikan publik' : 'Jadikan privat')),
+    ];
+    if (items.isEmpty) return null;
+    return PopupMenuButton<String>(
+      tooltip: 'Menu lainnya',
+      itemBuilder: (_) => items,
+      onSelected: (value) async {
+        if (value == 'csv') {
+          await Clipboard.setData(ClipboardData(text: detail.toCsv()));
+          if (mounted) _snack('Tabel disalin sebagai CSV.');
+        } else if (value == 'duplicate') {
+          _duplicate();
+        } else {
+          _write('PUT', _url, detail.shelf.isPrivate ? 'Shelf sekarang publik.' : 'Shelf sekarang privat.',
+              {'is_private': !detail.shelf.isPrivate});
+        }
+      },
+    );
+  }
+
+  bool _duplicating = false;
+
   Future<void> _duplicate() async {
+    if (_duplicating) return;
+    _duplicating = true;
     try {
       final r = await sendJson(context.read<CookieRequest>(), 'POST', '${_url}duplicate/');
       if (!mounted) return;
@@ -109,6 +138,8 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ShelfDetailPage(shelfId: r.data['id'])));
     } on Exception {
       if (mounted) _snack('Gagal menghubungi server. Coba lagi.', success: false);
+    } finally {
+      _duplicating = false;
     }
   }
 
@@ -129,38 +160,17 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
           appBar: AppBar(
             title: Text(detail?.shelf.name ?? 'Shelf'),
             actions: [
-              if (detail != null && detail.compared.isNotEmpty)
-                IconButton(
-                  tooltip: 'Salin tabel (CSV)',
-                  icon: const Icon(Icons.table_view_outlined),
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: detail.toCsv()));
-                    if (mounted) _snack('Tabel disalin sebagai CSV.');
-                  },
-                ),
-              if (detail != null && loggedIn)
-                IconButton(
-                  tooltip: 'Duplikat shelf',
-                  icon: const Icon(Icons.copy_outlined),
-                  onPressed: _duplicate,
-                ),
+              if (detail != null && _moreMenu(detail, isOwner, loggedIn) != null) _moreMenu(detail, isOwner, loggedIn)!,
               if (isOwner) ...[
-                IconButton(
-                  tooltip: detail!.shelf.isPrivate ? 'Jadikan publik' : 'Jadikan privat',
-                  icon: Icon(detail.shelf.isPrivate ? Icons.lock_open_outlined : Icons.lock_outline),
-                  onPressed: () => _write('PUT', _url,
-                      detail.shelf.isPrivate ? 'Shelf sekarang publik.' : 'Shelf sekarang privat.',
-                      {'is_private': !detail.shelf.isPrivate}),
-                ),
                 IconButton(
                   tooltip: 'Edit shelf',
                   icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _open(ShelfFormPage(shelf: detail.shelf)),
+                  onPressed: () => _open(ShelfFormPage(shelf: detail!.shelf)),
                 ),
                 IconButton(
                   tooltip: 'Hapus shelf',
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _delete(detail.shelf),
+                  onPressed: () => _delete(detail!.shelf),
                 ),
               ],
             ],

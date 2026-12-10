@@ -1,3 +1,4 @@
+import 'package:pilihyuk_mobile/screens/login.dart';
 import 'package:flutter/material.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
@@ -45,7 +46,18 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> _fetch() async {
-    final data = await context.read<CookieRequest>().get('$baseUrl/api/v1/auth/profile/');
+    final request = context.read<CookieRequest>();
+    final data = await request.get('$baseUrl/api/v1/auth/profile/');
+    if (!mounted) return;
+    if (data is! Map || data['username'] == null) {
+      request.loggedIn = false;
+      request.headers.remove('cookie');
+      await (await SharedPreferences.getInstance()).remove('cookies');
+      if (!mounted) return;
+      showToast(context, 'Sesi berakhir. Silakan masuk lagi.', success: false);
+      Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const LoginPage()), (_) => false);
+      return;
+    }
     _fill(data);
   }
 
@@ -111,6 +123,8 @@ class _AccountPageState extends State<AccountPage> {
       );
 
   Future<void> _logout() async {
+    if (_busy) return;
+    setState(() => _busy = true);
     final request = context.read<CookieRequest>();
     try {
       final response = await request.logout('$baseUrl/api/v1/auth/logout/');
@@ -125,6 +139,8 @@ class _AccountPageState extends State<AccountPage> {
       }
     } catch (_) {
       if (mounted) showToast(context, 'Tidak bisa keluar. Coba lagi.', success: false);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 

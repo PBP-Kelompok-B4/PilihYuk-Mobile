@@ -112,7 +112,7 @@ class _LoginPageState extends State<LoginPage> {
           AuthSwitch(
             question: 'Belum punya akun?',
             label: 'Daftar sekarang',
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage())),
+            onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RegisterPage())),
           ),
           TextButton.icon(
             style: TextButton.styleFrom(

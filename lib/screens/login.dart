@@ -11,6 +11,7 @@ import 'package:pilihyuk_mobile/screens/forgot_password.dart';
 import 'package:pilihyuk_mobile/screens/product_catalog/product_catalog_page.dart';
 import 'package:pilihyuk_mobile/screens/register.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelves_page.dart';
+import 'package:pilihyuk_mobile/widgets/menu_leading.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 
 class LoginPage extends StatefulWidget {
@@ -64,7 +65,12 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final request = context.watch<CookieRequest>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Masuk')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: menuLeadingWidth(context),
+        leading: menuLeading(),
+        title: const Text('Masuk'),
+      ),
       drawer: const LeftDrawer(),
       body: AuthLayout(
         formKey: _formKey,
@@ -119,8 +125,9 @@ class _LoginPageState extends State<LoginPage> {
               minimumSize: const Size.fromHeight(CorrectionSizes.touchTarget),
               foregroundColor: CorrectionColors.ink,
             ),
-            onPressed: () => Navigator.pushReplacement(
-                context, MaterialPageRoute(builder: (_) => const ProductCatalogPage())),
+            onPressed: () => Navigator.canPop(context)
+                ? Navigator.pop(context)
+                : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProductCatalogPage())),
             icon: const Icon(Icons.arrow_back, size: 16),
             label: const Text('Kembali ke katalog'),
           ),

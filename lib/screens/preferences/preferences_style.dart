@@ -75,9 +75,11 @@ class PreferencesAppBar extends StatelessWidget implements PreferredSizeWidget {
             MaterialPageRoute(builder: (_) => const ProductCatalogPage()),
           ),
         ),
-        const Spacer(),
-        const Flexible(
-          child: FittedBox(fit: BoxFit.scaleDown, child: PilihYukBrand()),
+        const Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(fit: BoxFit.scaleDown, child: PilihYukBrand()),
+          ),
         ),
         const SizedBox(width: 12),
       ],

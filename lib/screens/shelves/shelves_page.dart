@@ -7,6 +7,7 @@ import 'package:pilihyuk_mobile/models/shelves.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
 import 'package:pilihyuk_mobile/screens/shelves/shelf_detail_page.dart';
 import 'package:pilihyuk_mobile/screens/shelves/shelf_form_page.dart';
+import 'package:pilihyuk_mobile/widgets/menu_leading.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 
 class ShelvesPage extends StatelessWidget {
@@ -18,7 +19,12 @@ class ShelvesPage extends StatelessWidget {
     final loggedIn = context.watch<CookieRequest>().loggedIn;
     if (!loggedIn) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Shelf')),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leadingWidth: menuLeadingWidth(context),
+          leading: menuLeading(),
+          title: const Text('Shelf'),
+        ),
         drawer: const LeftDrawer(),
         body: const _PublicShelves(),
       );
@@ -28,6 +34,9 @@ class ShelvesPage extends StatelessWidget {
       initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leadingWidth: menuLeadingWidth(context),
+          leading: menuLeading(),
           title: const Text('Shelf'),
           bottom: const TabBar(tabs: [Tab(text: 'Publik'), Tab(text: 'Shelf Saya')]),
         ),

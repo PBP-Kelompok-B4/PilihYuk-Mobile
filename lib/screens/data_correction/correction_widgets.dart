@@ -239,11 +239,14 @@ Future<bool> showConfirmSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (context) => _ConfirmSheet(
-      title: title,
-      message: message,
-      confirmLabel: confirmLabel,
-      icon: icon,
+    isScrollControlled: true,
+    builder: (context) => SingleChildScrollView(
+      child: _ConfirmSheet(
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        icon: icon,
+      ),
     ),
   );
   return confirmed == true;

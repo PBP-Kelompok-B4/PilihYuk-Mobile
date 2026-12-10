@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pilihyuk_mobile/config.dart';
 import 'package:pilihyuk_mobile/screens/auth_layout.dart';
 import 'package:pilihyuk_mobile/screens/login.dart';
+import 'package:pilihyuk_mobile/widgets/menu_leading.dart';
 import 'package:pilihyuk_mobile/widgets/left_drawer.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/correction_styles.dart';
 import 'package:pilihyuk_mobile/screens/data_correction/state_views.dart' show showToast;
@@ -64,17 +65,8 @@ class _RegisterPageState extends State<RegisterPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leadingWidth: Navigator.canPop(context) ? 104 : 56,
-        leading: Builder(
-          builder: (context) => Row(children: [
-            if (Navigator.canPop(context)) const BackButton(),
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-              icon: const Icon(Icons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
-          ]),
-        ),
+        leadingWidth: menuLeadingWidth(context),
+        leading: menuLeading(),
         title: const Text('Daftar'),
       ),
       drawer: const LeftDrawer(),

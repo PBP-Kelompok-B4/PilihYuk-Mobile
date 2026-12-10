@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
@@ -9,8 +11,15 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Req extends CookieRequest {
-  _Req({this.postReply = const {}, this.getReply = const {}});
+  _Req({this.postReply = const {}, this.getReply = const {}, this.logoutGate});
   final Map<String, dynamic> postReply, getReply;
+  final Completer<dynamic>? logoutGate;
+  int logoutCalls = 0;
+  @override
+  Future<dynamic> logout(String url) {
+    logoutCalls++;
+    return logoutGate!.future;
+  }
   @override
   Future<dynamic> post(String url, dynamic data) async => postReply;
   @override
@@ -66,5 +75,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoginPage), findsOneWidget);
     expect(find.text('Sesi berakhir. Silakan masuk lagi.'), findsOneWidget);
+  });
+
+  testWidgets('a reply that is not a profile shows the retry view and keeps the session', (tester) async {
+    await _pump(tester, _Req(getReply: {'status': true}), const AccountPage());
+    await tester.pumpAndSettle();
+    expect(find.text('Data akun gagal dimuat.'), findsOneWidget);
+    expect(find.byType(LoginPage), findsNothing);
+  });
+
+  testWidgets('tapping Logout twice sends one logout request', (tester) async {
+    final gate = Completer<dynamic>();
+    final request = _Req(getReply: {'username': 'rani@email.com', 'display_name': 'Rani'}, logoutGate: gate);
+    await _pump(tester, request, const AccountPage());
+    await tester.pumpAndSettle();
+    final logout = find.widgetWithText(OutlinedButton, 'Logout');
+    await tester.ensureVisible(logout);
+    await tester.tap(logout);
+    await tester.pump();
+    await tester.tap(logout, warnIfMissed: false);
+    await tester.pump();
+    expect(request.logoutCalls, 1);
+    gate.completeError(Exception('offline'));
+    await tester.pumpAndSettle();
   });
 }

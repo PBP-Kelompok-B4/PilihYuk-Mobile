@@ -69,7 +69,11 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
 
   void _snack(String text, {bool success = true}) => showToast(context, text, success: success);
 
+  bool _writing = false;
+
   Future<void> _write(String method, String url, String done, [Object? body]) async {
+    if (_writing) return;
+    _writing = true;
     try {
       final r = await sendJson(context.read<CookieRequest>(), method, url, body);
       if (!mounted) return;
@@ -78,6 +82,8 @@ class _ShelfDetailPageState extends State<ShelfDetailPage> {
       _reload();
     } on Exception {
       if (mounted) _snack('Gagal menghubungi server. Coba lagi.', success: false);
+    } finally {
+      _writing = false;
     }
   }
 

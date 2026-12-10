@@ -49,7 +49,7 @@ class _AccountPageState extends State<AccountPage> {
     final request = context.read<CookieRequest>();
     final data = await request.get('$baseUrl/api/v1/auth/profile/');
     if (!mounted) return;
-    if (data is! Map || data['username'] == null) {
+    if (data is Map && data['username'] == null && data['detail'] != null) {
       request.loggedIn = false;
       request.headers.remove('cookie');
       await (await SharedPreferences.getInstance()).remove('cookies');
@@ -58,6 +58,7 @@ class _AccountPageState extends State<AccountPage> {
       Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const LoginPage()), (_) => false);
       return;
     }
+    if (data is! Map || data['username'] == null) throw StateError('Balasan profil tidak dikenali.');
     _fill(data);
   }
 
